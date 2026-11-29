@@ -15,8 +15,11 @@ public class PlayerStatsUI : MonoBehaviour
     [SerializeField] private Image energyCoreIcon;
 
     public Transform EnergyCoreTargetTransform => energyCoreIcon != null ? energyCoreIcon.transform : (energyCoresText != null ? energyCoresText.transform : transform);
+    public Sprite EnergyCoreSprite => energyCoreIcon != null ? energyCoreIcon.sprite : null;
 
     private int displayedEnergy = 0;
+    private int _visualDisplayedEnergy = 0;
+    private Tween _energyCountTween;
     private float _prevAtk = -1f;
     private float _prevHp = -1f;
     private float _prevMaxHp = -1f;
@@ -25,6 +28,7 @@ public class PlayerStatsUI : MonoBehaviour
     private void Awake()
     {
         if (Instance == null) Instance = this;
+        ResetStatVisualsToWhite();
     }
 
     private void Start()
@@ -39,6 +43,30 @@ public class PlayerStatsUI : MonoBehaviour
         UpdateStatsUI();
     }
 
+    private void ResetStatVisualsToWhite()
+    {
+        ResetSingleTextVisual(atkText);
+        ResetSingleTextVisual(hpText);
+        ResetSingleTextVisual(defText);
+        ResetSingleTextVisual(energyCoresText);
+        if (energyCoreIcon != null)
+        {
+            energyCoreIcon.DOKill();
+            energyCoreIcon.transform.DOKill();
+            energyCoreIcon.transform.localScale = Vector3.one;
+            energyCoreIcon.color = Color.white;
+        }
+    }
+
+    private static void ResetSingleTextVisual(TMP_Text textComp)
+    {
+        if (textComp == null) return;
+        textComp.DOKill();
+        textComp.transform.DOKill();
+        textComp.transform.localScale = Vector3.one;
+        textComp.color = Color.white;
+    }
+
     private void BindPlayerEvents()
     {
         if (Player.Instance != null)
@@ -49,7 +77,12 @@ public class PlayerStatsUI : MonoBehaviour
             Player.Instance.OnEnergyCoresChanged -= UpdateEnergyUI;
             Player.Instance.OnEnergyCoresChanged += UpdateEnergyUI;
 
+            if (_prevAtk < 0f) ResetSingleTextVisual(atkText);
+            if (_prevHp < 0f && Player.Instance.CurrentHP > 0f) ResetSingleTextVisual(hpText);
+            if (_prevDef < 0f) ResetSingleTextVisual(defText);
+
             displayedEnergy = Player.Instance.EnergyCores;
+            _visualDisplayedEnergy = displayedEnergy;
         }
         else
         {
@@ -60,6 +93,7 @@ public class PlayerStatsUI : MonoBehaviour
 
     private void OnDestroy()
     {
+        _energyCountTween?.Kill();
         if (Player.Instance != null)
         {
             Player.Instance.OnStatsUpdated -= UpdateStatsUI;
@@ -69,9 +103,12 @@ public class PlayerStatsUI : MonoBehaviour
 
     public void SetDefaultStats()
     {
+        ResetStatVisualsToWhite();
         if (atkText != null) atkText.text = "ATK: 200";
         if (hpText != null) hpText.text = "HP: 500/500";
         if (defText != null) defText.text = "DEF: 0";
+        displayedEnergy = 50;
+        _visualDisplayedEnergy = 50;
         if (energyCoresText != null) energyCoresText.text = energyCoreIcon != null ? "50" : "COIN: 50";
     }
 
@@ -163,13 +200,16 @@ public class PlayerStatsUI : MonoBehaviour
     {
         if (energyCoresText == null) return;
 
-        energyCoresText.DOKill();
-        energyCoresText.transform.DOKill();
-
         if (newAmount < displayedEnergy)
         {
             // TIÊU HAO NĂNG LƯỢNG: Trừ số tức thời, phản ánh sát thực tế, không bắt chờ đợi
+            _energyCountTween?.Kill();
+            _energyCountTween = null;
+            energyCoresText.DOKill();
+            energyCoresText.transform.DOKill();
+
             displayedEnergy = newAmount;
+            _visualDisplayedEnergy = newAmount;
             energyCoresText.text = energyCoreIcon != null ? $"{displayedEnergy}" : $"COIN: {displayedEnergy}";
             energyCoresText.transform.localScale = Vector3.one;
             energyCoresText.transform.DOPunchScale(Vector3.one * 0.2f, 0.15f, 5, 0.5f);
@@ -181,23 +221,40 @@ public class PlayerStatsUI : MonoBehaviour
                 energyCoreIcon.DOColor(Color.white, 0.18f);
             }
         }
-        else
+        else if (newAmount > displayedEnergy)
         {
-            // NHẬN NĂNG LƯỢNG: Nảy số nhanh và mượt trong 0.2s
-            int oldVal = displayedEnergy;
+            // NHẬN NĂNG LƯỢNG: Nảy số nối tiếp mượt từ giá trị đang hiển thị hiện tại
+            int startVal = _visualDisplayedEnergy;
             displayedEnergy = newAmount;
+
+            _energyCountTween?.Kill();
+            energyCoresText.transform.DOKill();
+            energyCoresText.transform.localScale = Vector3.one;
             energyCoresText.transform.DOScale(Vector3.one * 1.2f, 0.12f).OnComplete(() =>
             {
-                energyCoresText.transform.DOScale(Vector3.one, 0.12f);
+                if (energyCoresText != null)
+                {
+                    energyCoresText.transform.DOScale(Vector3.one, 0.12f);
+                }
             });
 
-            DOVirtual.Int(oldVal, newAmount, 0.2f, (val) =>
+            _energyCountTween = DOVirtual.Int(startVal, newAmount, 0.2f, (val) =>
             {
+                _visualDisplayedEnergy = val;
                 if (energyCoresText != null)
                 {
                     energyCoresText.text = energyCoreIcon != null ? $"{val}" : $"COIN: {val}";
                 }
-            }).SetEase(Ease.OutQuad);
+            }).SetEase(Ease.OutQuad).OnComplete(() =>
+            {
+                _visualDisplayedEnergy = newAmount;
+                _energyCountTween = null;
+            });
+        }
+        else if (_energyCountTween == null || !_energyCountTween.IsActive())
+        {
+            _visualDisplayedEnergy = displayedEnergy;
+            energyCoresText.text = energyCoreIcon != null ? $"{displayedEnergy}" : $"COIN: {displayedEnergy}";
         }
     }
 

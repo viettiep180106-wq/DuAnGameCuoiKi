@@ -16,59 +16,73 @@ public static class CompleteBuffUIAndCoreSceneSetup
             return;
         }
 
-        // --- 1. SETUP STATS PANEL (Replace COIN with Core Icon) ---
+        // --- 1. SETUP STATS PANEL (Use shared EnergyCore_Icon on Slot_Core/Icon or legacy Stat_Coin) ---
         PlayerStatsUI playerStats = Object.FindFirstObjectByType<PlayerStatsUI>(FindObjectsInactive.Include);
         if (playerStats != null)
         {
-            Transform statCoinTrans = playerStats.transform.Find("Stat_Coin");
-            if (statCoinTrans != null)
+            Sprite coreSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Project/Sprite/Events/EnergyCore_Icon.png");
+            Transform slotCoreIconTrans = playerStats.transform.Find("Slot_Core/Icon");
+            if (slotCoreIconTrans != null)
             {
-                RectTransform coinRect = statCoinTrans.GetComponent<RectTransform>();
-                // Allow width for icon + text
-                coinRect.sizeDelta = new Vector2(100f, 30f);
-
-                // Add or get CoreIcon child
-                Transform coreIconTrans = statCoinTrans.Find("CoreIcon");
-                GameObject coreIconGO;
-                if (coreIconTrans == null)
-                {
-                    coreIconGO = new GameObject("CoreIcon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-                    coreIconGO.transform.SetParent(statCoinTrans, false);
-                }
-                else
-                {
-                    coreIconGO = coreIconTrans.gameObject;
-                }
-
-                RectTransform iconRect = coreIconGO.GetComponent<RectTransform>();
-                iconRect.anchorMin = new Vector2(0f, 0.5f);
-                iconRect.anchorMax = new Vector2(0f, 0.5f);
-                iconRect.pivot = new Vector2(0f, 0.5f);
-                iconRect.anchoredPosition = new Vector2(0f, 0f);
-                iconRect.sizeDelta = new Vector2(22f, 26f);
-
-                Image iconImg = coreIconGO.GetComponent<Image>();
-                Sprite coreSprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Project/Sprite/Events/EnergyCore_Icon.png");
-                if (coreSprite != null)
+                Image iconImg = slotCoreIconTrans.GetComponent<Image>();
+                if (iconImg != null && coreSprite != null)
                 {
                     iconImg.sprite = coreSprite;
-                    iconImg.raycastTarget = false;
+                    iconImg.preserveAspect = true;
                 }
 
-                // Adjust text RectTransform so it sits to the right of the icon
-                TextMeshProUGUI coinTMP = statCoinTrans.GetComponent<TextMeshProUGUI>();
-                if (coinTMP != null)
-                {
-                    coinTMP.margin = new Vector4(26f, 0f, 0f, 0f);
-                    coinTMP.alignment = TextAlignmentOptions.MidlineLeft;
-                    coinTMP.text = "50";
-                }
-
-                // Wire into PlayerStatsUI
                 SerializedObject soStats = new SerializedObject(playerStats);
                 soStats.FindProperty("energyCoreIcon").objectReferenceValue = iconImg;
                 soStats.ApplyModifiedProperties();
                 EditorUtility.SetDirty(playerStats);
+            }
+            else
+            {
+                Transform statCoinTrans = playerStats.transform.Find("Stat_Coin");
+                if (statCoinTrans != null)
+                {
+                    RectTransform coinRect = statCoinTrans.GetComponent<RectTransform>();
+                    coinRect.sizeDelta = new Vector2(100f, 30f);
+
+                    Transform coreIconTrans = statCoinTrans.Find("CoreIcon");
+                    GameObject coreIconGO;
+                    if (coreIconTrans == null)
+                    {
+                        coreIconGO = new GameObject("CoreIcon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+                        coreIconGO.transform.SetParent(statCoinTrans, false);
+                    }
+                    else
+                    {
+                        coreIconGO = coreIconTrans.gameObject;
+                    }
+
+                    RectTransform iconRect = coreIconGO.GetComponent<RectTransform>();
+                    iconRect.anchorMin = new Vector2(0f, 0.5f);
+                    iconRect.anchorMax = new Vector2(0f, 0.5f);
+                    iconRect.pivot = new Vector2(0f, 0.5f);
+                    iconRect.anchoredPosition = new Vector2(0f, 0f);
+                    iconRect.sizeDelta = new Vector2(22f, 26f);
+
+                    Image iconImg = coreIconGO.GetComponent<Image>();
+                    if (coreSprite != null)
+                    {
+                        iconImg.sprite = coreSprite;
+                        iconImg.raycastTarget = false;
+                    }
+
+                    TextMeshProUGUI coinTMP = statCoinTrans.GetComponent<TextMeshProUGUI>();
+                    if (coinTMP != null)
+                    {
+                        coinTMP.margin = new Vector4(26f, 0f, 0f, 0f);
+                        coinTMP.alignment = TextAlignmentOptions.MidlineLeft;
+                        coinTMP.text = "50";
+                    }
+
+                    SerializedObject soStats = new SerializedObject(playerStats);
+                    soStats.FindProperty("energyCoreIcon").objectReferenceValue = iconImg;
+                    soStats.ApplyModifiedProperties();
+                    EditorUtility.SetDirty(playerStats);
+                }
             }
         }
 

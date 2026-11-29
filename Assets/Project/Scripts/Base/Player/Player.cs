@@ -385,6 +385,14 @@ public class Player : BaseCharacter
         InitializeStats();
     }
 
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
     public override void OnSpawn()
     {
         base.OnSpawn();

@@ -933,4 +933,16 @@ public class BoardController : MonoBehaviour
             });
         }
     }
+
+    private void OnDestroy()
+    {
+        if (center != null)
+        {
+            center.DOKill();
+        }
+        if (instance == this)
+        {
+            instance = null;
+        }
+    }
 }

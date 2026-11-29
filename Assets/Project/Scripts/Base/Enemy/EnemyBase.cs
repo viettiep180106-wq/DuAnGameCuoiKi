@@ -78,6 +78,8 @@ public class EnemyBase : BaseCharacter
     public float critDmg => enemyData != null ? enemyData.critDmg : 1.5f;
 
     [HideInInspector] public bool isRevived = false;
+    [HideInInspector] public bool isSummoned = false;
+    private bool _isDead = false;
 
     [Header("Combat Buffs & Shields (GDD)")]
     [HideInInspector] public float damageReductionPercent = 0f;
@@ -100,6 +102,9 @@ public class EnemyBase : BaseCharacter
         MaxHP = hp;
         currentAtk = atk;
         row = enemyRow;
+        _isDead = false;
+        isRevived = false;
+        isSummoned = false;
     }
 
     private EnemyAnimationController animController;
@@ -135,6 +140,9 @@ public class EnemyBase : BaseCharacter
     public override void OnSpawn()
     {
         base.OnSpawn();
+        _isDead = false;
+        isRevived = false;
+        isSummoned = false;
         if (DefaultScale != Vector3.zero)
         {
             transform.localScale = DefaultScale;
@@ -865,7 +873,7 @@ public class EnemyBase : BaseCharacter
                 
                 var team = EnemyController.instance.LivingEnemies;
                 int beforeSpawn = team.Count;
-                EnemyController.instance.Spawn(EnemyType.BoRac,0, EnemyRow.Front);
+                EnemyController.instance.SpawnSummoned(EnemyType.BoRac, EnemyRow.Front);
                 if (team.Count > beforeSpawn)
                     EnemyWoodStatusVfx.ShowSummon(this, team[team.Count - 1]);
                 if (DamageTextManager.Instance != null)
@@ -1045,6 +1053,8 @@ public class EnemyBase : BaseCharacter
         currentDef = def;
         skillCooldownRound = sCdRound;
         isRevived = false;
+        isSummoned = false;
+        _isDead = false;
         damageReductionPercent = 0f;
         currentShield = 0f;
 
@@ -1088,6 +1098,8 @@ public class EnemyBase : BaseCharacter
         row = so.defaultRow;
         skillCooldownRound = so.skillCdRound;
         isRevived = false;
+        isSummoned = false;
+        _isDead = false;
         damageReductionPercent = 0f;
         currentShield = 0f;
 
@@ -1116,6 +1128,7 @@ public class EnemyBase : BaseCharacter
 
         HP = Mathf.Clamp(hp, 1f, MaxHP);
         isRevived = true;
+        _isDead = false;
         gameObject.SetActive(true);
         UpdateHPUI(HP / MaxHP);
 
@@ -1166,6 +1179,8 @@ public class EnemyBase : BaseCharacter
 
     public override void TakeDamage(float rawDamage, bool isCrit, ElementType attackerElement)
     {
+        if (_isDead || HP <= 0f) return;
+
         // Passive: Né tránh hoàn toàn (Slime Nước 10%, Kẻ Trộm Kỹ Năng 15%)
         if (type == EnemyType.SlimeNuoc && UnityEngine.Random.value <= 0.10f)
         {
@@ -1317,6 +1332,9 @@ public class EnemyBase : BaseCharacter
 
     public override void Deid()
     {
+        if (_isDead) return;
+        _isDead = true;
+
         // Passive Bọ Rác: Khi tử trận, hồi 5% Max HP cho 1 đồng minh ngẫu nhiên
         if (type == EnemyType.BoRac && EnemyController.instance != null)
         {
@@ -1365,28 +1383,42 @@ public class EnemyBase : BaseCharacter
             int energyDrop = 5;
             if (!isRevived)
             {
-                float teamTotal = EnemyController.instance != null ? EnemyController.instance.InitialWaveTotalStat : 0f;
-                float myStat = MaxHP + CurrentDEF;
-                if (teamTotal > 0f)
+                if (!isSummoned && EnemyController.instance != null)
                 {
-                    energyDrop = Mathf.RoundToInt(waveEnergy * (myStat / teamTotal));
+                    energyDrop = EnemyController.instance.ConsumeInitialWaveEnergyDrop(waveEnergy, MaxHP + CurrentDEF);
                 }
                 else
                 {
-                    int totalEnemies = Mathf.Max(1, EnemyController.instance.totalEnemiesInWave);
-                    energyDrop = Mathf.Max(1, waveEnergy / totalEnemies);
+                    float teamTotal = EnemyController.instance != null ? EnemyController.instance.InitialWaveTotalStat : 0f;
+                    float myStat = MaxHP + CurrentDEF;
+                    if (teamTotal > 0f)
+                    {
+                        energyDrop = Mathf.RoundToInt(waveEnergy * (myStat / teamTotal));
+                    }
+                    else
+                    {
+                        int totalEnemies = EnemyController.instance != null ? Mathf.Max(1, EnemyController.instance.totalEnemiesInWave) : 1;
+                        energyDrop = Mathf.Max(1, waveEnergy / totalEnemies);
+                    }
                 }
             }
             energyDrop = Mathf.Max(1, energyDrop);
 
-            // Thu nhận Lõi Năng Lượng: Cộng trực tiếp vào chỉ số của Player trên PlayerStatsBar và kích hoạt hiệu ứng juice
-            if (Player.Instance != null)
+            // Rơi Lõi Năng Lượng bay về icon trên PlayerStatsBar (fallback cộng trực tiếp nếu chưa có manager)
+            if (EnergyCoreFlyManager.Instance != null)
             {
-                Player.Instance.AddEnergy(energyDrop);
+                EnergyCoreFlyManager.Instance.SpawnFlyingCores(transform.position, energyDrop);
             }
-            if (PlayerStatsUI.Instance != null)
+            else
             {
-                PlayerStatsUI.Instance.PlayEnergyCoreCollectJuice();
+                if (Player.Instance != null)
+                {
+                    Player.Instance.AddEnergy(energyDrop);
+                }
+                if (PlayerStatsUI.Instance != null)
+                {
+                    PlayerStatsUI.Instance.PlayEnergyCoreCollectJuice();
+                }
             }
 
         }

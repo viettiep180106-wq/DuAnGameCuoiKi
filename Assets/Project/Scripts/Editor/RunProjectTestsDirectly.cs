@@ -23,7 +23,8 @@ public static class RunProjectTestsDirectly
             typeof(RuneEventSystemTests),
             typeof(SkillLoadoutSystemTests),
             typeof(TurnBasedCombatTests),
-            typeof(GameLoopAndCleanupTests)
+            typeof(GameLoopAndCleanupTests),
+            typeof(CurrencyAndFlowTests)
         };
 
         foreach (var t in testTypes)

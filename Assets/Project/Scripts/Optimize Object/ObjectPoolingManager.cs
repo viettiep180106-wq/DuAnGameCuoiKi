@@ -39,6 +39,16 @@ public class ObjectPoolingManager : MonoBehaviour
         }
     }
 
+    private void OnDestroy()
+    {
+        _pools.Clear();
+        _instanceToPrefabMap.Clear();
+        if (_instance == this)
+        {
+            _instance = null;
+        }
+    }
+
     public GameObject Spawn(GameObject prefab, Vector3 position, Quaternion rotation, Transform parent = null)
     {
         if (prefab == null) return null;

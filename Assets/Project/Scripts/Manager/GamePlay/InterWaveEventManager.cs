@@ -460,10 +460,18 @@ public class InterWaveEventManager : MonoBehaviour
                     break;
 
                 case BuffDebuffType.Buff_TaiTao_Energy:
-                    Player.Instance.AddEnergy(20);
+                    Vector3 spawnWorldPos = Player.Instance.transform.position + Vector3.up * 1.5f;
                     if (DamageTextManager.Instance != null)
                     {
                         DamageTextManager.Instance.SpawnCustomText("+20 LÕI NĂNG LƯỢNG", new Color(0.2f, 0.9f, 1f), Player.Instance.transform.position + Vector3.up * 2f, 1.4f);
+                    }
+                    if (EnergyCoreFlyManager.Instance != null && Application.isPlaying)
+                    {
+                        EnergyCoreFlyManager.Instance.SpawnFlyingCores(spawnWorldPos, 20, 0.25f);
+                    }
+                    else
+                    {
+                        Player.Instance.AddEnergy(20);
                     }
                     break;
 

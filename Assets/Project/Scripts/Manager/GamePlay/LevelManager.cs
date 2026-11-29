@@ -119,4 +119,12 @@ public class LevelManager : MonoBehaviour
         OnStepEnd -= SetUpEndStep;
         OnEquipPreMatch -= SetUpPreMatch;
     }
+
+    private void OnDestroy()
+    {
+        if (instance == this)
+        {
+            instance = null;
+        }
+    }
 }

@@ -78,43 +78,37 @@ public class TurnBasedCombatTests
     }
 
     [Test]
-    public void TurnBased_MatchEnergyCost_3FreeThenDoubling()
+    public void TurnBased_MatchEnergyCost_FixedFivePlusDebuff()
     {
         _turnManager.StartCombatWave();
-        _player.SetStatsForTest(500f, 200f, 100);
+        _player.SetStatsForTest(500f, 200f, 30);
 
-        // 3 lần match đầu tiên hoàn toàn FREE (chi phí = 0)
-        Assert.AreEqual(0, _turnManager.GetNextMatchEnergyCost());
-        Assert.IsTrue(_turnManager.TryConsumeMatchEnergy()); // Lần 1: 0
-
-        Assert.AreEqual(0, _turnManager.GetNextMatchEnergyCost());
-        Assert.IsTrue(_turnManager.TryConsumeMatchEnergy()); // Lần 2: 0
-
-        Assert.AreEqual(0, _turnManager.GetNextMatchEnergyCost());
-        Assert.IsTrue(_turnManager.TryConsumeMatchEnergy()); // Lần 3: 0
-
-        Assert.AreEqual(100, _player.EnergyCores, "3 lần match đầu không bị trừ năng lượng");
-
-        // Lần thứ 4: Tốn 5 năng lượng
+        // Mọi lần match đều tốn cố định 5 lõi năng lượng (không free, không nhân đôi)
         Assert.AreEqual(5, _turnManager.GetNextMatchEnergyCost());
-        Assert.IsTrue(_turnManager.TryConsumeMatchEnergy());
-        Assert.AreEqual(95, _player.EnergyCores, "Lần thứ 4 trừ 5 năng lượng");
+        Assert.IsTrue(_turnManager.TryConsumeMatchEnergy()); // Lần 1: 30 -> 25
+        Assert.AreEqual(25, _player.EnergyCores);
 
-        // Lần thứ 5: Tốn 10 năng lượng (x2)
-        Assert.AreEqual(10, _turnManager.GetNextMatchEnergyCost());
-        Assert.IsTrue(_turnManager.TryConsumeMatchEnergy());
-        Assert.AreEqual(85, _player.EnergyCores, "Lần thứ 5 trừ 10 năng lượng");
+        Assert.AreEqual(5, _turnManager.GetNextMatchEnergyCost());
+        Assert.IsTrue(_turnManager.TryConsumeMatchEnergy()); // Lần 2: 25 -> 20
+        Assert.AreEqual(20, _player.EnergyCores);
 
-        // Lần thứ 6: Tốn 20 năng lượng (x2)
-        Assert.AreEqual(20, _turnManager.GetNextMatchEnergyCost());
-        Assert.IsTrue(_turnManager.TryConsumeMatchEnergy());
-        Assert.AreEqual(65, _player.EnergyCores, "Lần thứ 6 trừ 20 năng lượng");
+        Assert.AreEqual(5, _turnManager.GetNextMatchEnergyCost());
+        Assert.IsTrue(_turnManager.TryConsumeMatchEnergy()); // Lần 3: 20 -> 15
+        Assert.AreEqual(15, _player.EnergyCores);
 
-        // Kiểm tra chặn khi không đủ năng lượng
-        _player.TrySpendEnergy(_player.EnergyCores); // Tiêu hết về 0
-        Assert.AreEqual(0, _player.EnergyCores);
+        Assert.AreEqual(5, _turnManager.GetNextMatchEnergyCost());
+        Assert.IsTrue(_turnManager.TryConsumeMatchEnergy()); // Lần 4: 15 -> 10 (không tăng x2)
+        Assert.AreEqual(10, _player.EnergyCores);
+
+        // Nếu bị debuff tăng phí (+2) -> chi phí match là 7
+        _player.ApplySkillCostDebuff(2, 1);
+        Assert.AreEqual(7, _turnManager.GetNextMatchEnergyCost());
+        Assert.IsTrue(_turnManager.TryConsumeMatchEnergy()); // 10 -> 3
+        Assert.AreEqual(3, _player.EnergyCores);
+
+        // Không đủ năng lượng cho lần match tiếp theo -> khóa match
         Assert.IsFalse(_turnManager.CanPlayerAffordNextMatch(), "Không đủ năng lượng cho lần match tiếp theo");
-        Assert.IsFalse(_turnManager.TryConsumeMatchEnergy(), "Không thể match khi hết năng lượng");
+        Assert.IsFalse(_turnManager.TryConsumeMatchEnergy(), "Không thể match khi thiếu năng lượng");
     }
 
     [Test]

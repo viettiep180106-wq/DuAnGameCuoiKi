@@ -42,6 +42,7 @@ public class GameManager : MonoBehaviour
 
     private bool isWaveCombatActive = false;
     private bool isHandlingWaveClear = false;
+    private bool _hasGrantedLevelReward = false;
 
     private void Awake()
     {
@@ -66,6 +67,22 @@ public class GameManager : MonoBehaviour
 
         OnLoseGame += LoseGame;
         OnWinGame += WinGame;
+    }
+
+    private void OnDestroy()
+    {
+        OnLoseGame -= LoseGame;
+        OnWinGame -= WinGame;
+
+        if (StartStep != null)
+        {
+            StartStep.onClick.RemoveListener(OnStartStepClicked);
+        }
+
+        if (instance == this)
+        {
+            instance = null;
+        }
     }
 
     private void Start()
@@ -275,12 +292,8 @@ public class GameManager : MonoBehaviour
                 }
                 else
                 {
-                    // Vượt qua Wave 1..9 -> Thưởng Lõi Năng Lượng & dừng lại chờ người chơi nhấn [BẮT ĐẦU]
-                    if (Player.Instance != null)
-                    {
-                        Player.Instance.AddEnergy(10);
-                    }
-
+                    // Vượt qua Wave 1..9 -> Dừng lại chờ người chơi nhấn [BẮT ĐẦU] sang wave tiếp theo
+                    // (Không cộng thưởng lõi kết thúc wave; lõi năng lượng nhận từ tiêu diệt quái hoặc buff ở Wave Khám Phá)
                     SetState(GamePlayState.InterWaveReward);
 
                     // Hiển thị nút CTA [BẮT ĐẦU] để người chơi chủ động bấm sang wave tiếp theo
@@ -340,6 +353,13 @@ public class GameManager : MonoBehaviour
 
     public void LoseGame(bool set)
     {
+        if (set && CurrentState == GamePlayState.GameOverLose) return;
+
+        if (EnergyCoreFlyManager.Instance != null)
+        {
+            EnergyCoreFlyManager.Instance.FlushPendingEnergy();
+        }
+
         SetState(GamePlayState.GameOverLose);
         isWaveCombatActive = false;
         isHandlingWaveClear = false;
@@ -382,11 +402,29 @@ public class GameManager : MonoBehaviour
             DialogueManager.Instance.HideDialogue();
         }
 
-        if (Lose != null) Lose.SetActive(set);
+        if (Lose != null)
+        {
+            LosePopupUI loseUI = Lose.GetComponent<LosePopupUI>();
+            if (set && loseUI != null)
+            {
+                loseUI.ShowLose(step, maxSteps);
+            }
+            else
+            {
+                Lose.SetActive(set);
+            }
+        }
     }
 
     public void WinGame(bool set)
     {
+        if (set && CurrentState == GamePlayState.GameOverWin) return;
+
+        if (EnergyCoreFlyManager.Instance != null)
+        {
+            EnergyCoreFlyManager.Instance.FlushPendingEnergy();
+        }
+
         SetState(GamePlayState.GameOverWin);
         isWaveCombatActive = false;
         isHandlingWaveClear = false;
@@ -429,7 +467,39 @@ public class GameManager : MonoBehaviour
             BoardController.instance.StopAllCoroutines();
         }
 
-        if (Win != null) Win.SetActive(set);
+        LevelRewardBundle rewardBundle = default;
+        if (set)
+        {
+            int levelNumber = CurrentLevel;
+            LevelDataSO levelSO = LevelManager.instance != null
+                ? LevelManager.instance.levelData
+                : (GameDataManager.HasInstance ? GameDataManager.Instance.GetLevelData(levelNumber) : null);
+
+            CurrencyManager currencyMgr = CurrencyManager.HasInstance
+                ? CurrencyManager.Instance
+                : (Application.isPlaying ? CurrencyManager.Instance : null);
+            bool isFirstClear = currencyMgr == null || !currencyMgr.IsLevelCleared(levelNumber);
+            rewardBundle = LevelRewardCalculator.Calculate(levelNumber, levelSO, isFirstClear);
+
+            if (!_hasGrantedLevelReward)
+            {
+                _hasGrantedLevelReward = true;
+                currencyMgr?.GrantLevelReward(rewardBundle);
+            }
+        }
+
+        if (Win != null)
+        {
+            WinPopupUI winUI = Win.GetComponent<WinPopupUI>();
+            if (set && winUI != null)
+            {
+                winUI.ShowWin(rewardBundle);
+            }
+            else
+            {
+                Win.SetActive(set);
+            }
+        }
     }
 
     public void PauseGame(bool pause)

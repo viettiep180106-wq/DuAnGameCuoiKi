@@ -5,10 +5,9 @@ using TMPro;
 using DG.Tweening;
 
 /// <summary>
-/// Micro-Banner thông báo chuyển Round và bắt đầu lượt người chơi (GDD Turn-based 5v1 UI/UX):
-/// - Tông màu: Đỏ Son viền Vàng Kim (Imperial Crimson & Gold).
-/// - Hiển thị nhanh gọn trong 0.65s (Slide/Scale-in 0.2s -> Hold 0.25s -> Fade-out 0.2s).
-/// - Tự động mở khóa bàn cờ và kích hoạt lượt người chơi mượt mà.
+/// Banner thông báo chuyển Round và bắt đầu lượt người chơi.
+/// Toàn bộ cấu trúc UI, RectTransform, anchor và tham chiếu được set up trực tiếp trong MainScene (dưới Ui/RoundNotificationBanner);
+/// script chỉ điều khiển hiển thị, cập nhật text và chạy hiệu ứng DOTween.
 /// </summary>
 public class RoundNotificationBannerUI : MonoBehaviour
 {
@@ -19,30 +18,14 @@ public class RoundNotificationBannerUI : MonoBehaviour
         {
             if (_instance == null)
             {
-                _instance = FindFirstObjectByType<RoundNotificationBannerUI>();
-                if (_instance == null)
-                {
-                    Canvas canvas = FindFirstObjectByType<Canvas>();
-                    if (canvas != null)
-                    {
-                        GameObject bannerObj = new GameObject("RoundNotificationBanner", typeof(RectTransform), typeof(CanvasGroup), typeof(Image), typeof(RoundNotificationBannerUI));
-                        bannerObj.transform.SetParent(canvas.transform, false);
-                        var rt = bannerObj.GetComponent<RectTransform>();
-                        rt.anchorMin = new Vector2(0.5f, 0.5f);
-                        rt.anchorMax = new Vector2(0.5f, 0.5f);
-                        rt.pivot = new Vector2(0.5f, 0.5f);
-                        rt.sizeDelta = new Vector2(640f, 110f);
-                        rt.anchoredPosition = new Vector2(0f, 220f);
-                        _instance = bannerObj.GetComponent<RoundNotificationBannerUI>();
-                    }
-                }
+                _instance = FindFirstObjectByType<RoundNotificationBannerUI>(FindObjectsInactive.Include);
             }
             return _instance;
         }
         private set => _instance = value;
     }
 
-    [Header("UI Components")]
+    [Header("UI Components (Wired In Scene)")]
     [SerializeField] private RectTransform bannerRect;
     [SerializeField] private CanvasGroup bannerCanvasGroup;
     [SerializeField] private Image bannerBackground;
@@ -52,22 +35,19 @@ public class RoundNotificationBannerUI : MonoBehaviour
     [Header("Font Settings")]
     [SerializeField] private TMP_FontAsset bannerFont;
 
-    [Header("Color Theme")]
-    [SerializeField] private Color bannerColor = new Color(0.72f, 0.11f, 0.11f, 0.95f); // Đỏ son chiến trận
-    [SerializeField] private Color titleGoldColor = new Color(1f, 0.88f, 0.25f, 1f);     // Vàng hoàng kim
-    [SerializeField] private Color subTextColor = new Color(0.95f, 0.95f, 1f, 0.9f);
-
     [Header("Duration Settings")]
     [Tooltip("Tổng thời gian hiển thị banner (mặc định 2.5s theo yêu cầu)")]
     [SerializeField] private float totalDisplayDuration = 2.5f;
 
+    private bool _isShowingBanner = false;
+
     private void Awake()
     {
-        if (Instance == null)
+        if (_instance == null)
         {
-            Instance = this;
+            _instance = this;
         }
-        else if (Instance != this)
+        else if (_instance != this)
         {
             Destroy(gameObject);
             return;
@@ -75,10 +55,28 @@ public class RoundNotificationBannerUI : MonoBehaviour
 
         EnsureComponentsExist();
 
-        if (bannerCanvasGroup != null)
+        if (!_isShowingBanner)
         {
-            bannerCanvasGroup.alpha = 0f;
-            bannerCanvasGroup.blocksRaycasts = false;
+            if (bannerCanvasGroup != null)
+            {
+                bannerCanvasGroup.alpha = 0f;
+                bannerCanvasGroup.blocksRaycasts = false;
+            }
+            if (Application.isPlaying)
+            {
+                gameObject.SetActive(false);
+            }
+        }
+    }
+
+    private void OnDestroy()
+    {
+        DOTween.Kill(this);
+        if (bannerRect != null) bannerRect.DOKill();
+        if (bannerCanvasGroup != null) bannerCanvasGroup.DOKill();
+        if (_instance == this)
+        {
+            _instance = null;
         }
     }
 
@@ -89,16 +87,9 @@ public class RoundNotificationBannerUI : MonoBehaviour
             bannerRect = GetComponent<RectTransform>();
         }
 
-        if (bannerRect == null)
-        {
-            // Tự động gắn RectTransform nếu chưa có
-            bannerRect = gameObject.AddComponent<RectTransform>();
-        }
-
         if (bannerCanvasGroup == null)
         {
             bannerCanvasGroup = GetComponent<CanvasGroup>();
-            if (bannerCanvasGroup == null) bannerCanvasGroup = gameObject.AddComponent<CanvasGroup>();
         }
 
         if (bannerBackground == null)
@@ -106,7 +97,6 @@ public class RoundNotificationBannerUI : MonoBehaviour
             bannerBackground = GetComponent<Image>();
         }
 
-        // Tự động tìm hoặc sinh Text con nếu chưa được bind trong Inspector
         if (roundTitleText == null)
         {
             roundTitleText = transform.Find("Title")?.GetComponent<TMP_Text>();
@@ -119,11 +109,18 @@ public class RoundNotificationBannerUI : MonoBehaviour
     }
 
     /// <summary>
-    /// Hiển thị Banner Đỏ thông báo chuyển Round và bắt đầu lượt người chơi (Kéo dài 2.5s theo chuẩn GDD)
+    /// Hiển thị Banner thông báo chuyển Round và bắt đầu lượt người chơi.
     /// </summary>
     public void ShowRoundBanner(int roundNumber, Action onComplete = null)
     {
-        EnsureRuntimeHierarchyIfNeeded();
+        EnsureComponentsExist();
+        if (bannerRect == null)
+        {
+            onComplete?.Invoke();
+            return;
+        }
+
+        ApplyBannerFontIfAssigned();
 
         if (roundTitleText != null)
         {
@@ -132,24 +129,34 @@ public class RoundNotificationBannerUI : MonoBehaviour
 
         if (roundSubText != null)
         {
-            roundSubText.text = "3 LƯỢT ĐẦU MIỄN PHÍ – HÃY XUẤT CHIÊU!";
+            int matchCost = CombatTurnManager.Instance != null
+                ? CombatTurnManager.Instance.GetNextMatchEnergyCost()
+                : CombatTurnManager.BASE_MATCH_COST;
+            roundSubText.text = $"MỖI LƯỢT MATCH TỐN {matchCost} LÕI – HÃY XUẤT CHIÊU!";
         }
 
+        _isShowingBanner = true;
+        gameObject.SetActive(true);
+        _isShowingBanner = false;
+
+        DOTween.Kill(this);
         bannerRect.DOKill();
         if (bannerCanvasGroup != null) bannerCanvasGroup.DOKill();
 
-        gameObject.SetActive(true);
         if (bannerCanvasGroup != null)
         {
             bannerCanvasGroup.alpha = 0f;
             bannerCanvasGroup.blocksRaycasts = false;
         }
 
-        // Pha 1: Pop-in uy lực (0.35s)
+        // Pha 1: Pop-in
         bannerRect.localScale = Vector3.one * 0.80f;
         bannerRect.DOScale(Vector3.one * 1.06f, 0.22f).SetEase(Ease.OutBack).OnComplete(() =>
         {
-            bannerRect.DOScale(Vector3.one, 0.13f);
+            if (bannerRect != null)
+            {
+                bannerRect.DOScale(Vector3.one, 0.13f);
+            }
         });
 
         if (bannerCanvasGroup != null)
@@ -157,107 +164,55 @@ public class RoundNotificationBannerUI : MonoBehaviour
             bannerCanvasGroup.DOFade(1f, 0.20f);
         }
 
-        // Pha 2: Hiệu ứng thở nhẹ ánh kim trong giai đoạn giữ banner (1.75s)
+        // Pha 2: Hiệu ứng thở nhẹ trong lúc giữ banner
         DOVirtual.DelayedCall(0.35f, () =>
         {
+            if (this == null || bannerRect == null) return;
             bannerRect.DOScale(Vector3.one * 1.03f, 0.85f).SetLoops(2, LoopType.Yoyo).SetEase(Ease.InOutSine);
-        });
+        }).SetTarget(this);
 
-        // Pha 3: Duy trì đủ 2.1s rồi Fade-out mượt mà trong 0.4s (Tổng thời lượng đúng 2.5s)
+        // Pha 3: Fade-out rồi ẩn banner
         float holdDuration = Mathf.Max(1.0f, totalDisplayDuration - 0.4f);
         DOVirtual.DelayedCall(holdDuration, () =>
         {
+            if (this == null) return;
             if (bannerCanvasGroup != null)
             {
                 bannerCanvasGroup.DOFade(0f, 0.40f).OnComplete(() =>
                 {
-                    bannerRect.DOKill();
-                    bannerRect.localScale = Vector3.one;
+                    if (bannerRect != null)
+                    {
+                        bannerRect.DOKill();
+                        bannerRect.localScale = Vector3.one;
+                    }
+                    if (gameObject != null) gameObject.SetActive(false);
                     onComplete?.Invoke();
                 });
             }
             else
             {
-                bannerRect.DOKill();
-                bannerRect.localScale = Vector3.one;
+                if (bannerRect != null)
+                {
+                    bannerRect.DOKill();
+                    bannerRect.localScale = Vector3.one;
+                }
+                if (gameObject != null) gameObject.SetActive(false);
                 onComplete?.Invoke();
             }
-        });
+        }).SetTarget(this);
     }
 
-    private void EnsureRuntimeHierarchyIfNeeded()
+    private void ApplyBannerFontIfAssigned()
     {
-        EnsureComponentsExist();
-
-        if (bannerFont == null)
+        if (bannerFont == null && GameDataManager.HasInstance && GameDataManager.Instance.BannerFont != null)
         {
-            var mgr = GameDataManager.Instance;
-            if (mgr != null && mgr.BannerFont != null)
-            {
-                bannerFont = mgr.BannerFont;
-            }
-            else
-            {
-                bannerFont = Resources.Load<TMP_FontAsset>("Fonts/Nunito_Black_SDF");
-            }
+            bannerFont = GameDataManager.Instance.BannerFont;
         }
 
-        if (bannerBackground == null)
+        if (bannerFont != null)
         {
-            bannerBackground = gameObject.AddComponent<Image>();
-            bannerBackground.color = bannerColor;
-        }
-
-        // Tạo Title Text nếu chưa có
-        if (roundTitleText == null)
-        {
-            GameObject titleObj = new GameObject("Title", typeof(RectTransform), typeof(TextMeshProUGUI));
-            titleObj.transform.SetParent(transform, false);
-            var rt = titleObj.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0f, 0.42f);
-            rt.anchorMax = new Vector2(1f, 1f);
-            rt.sizeDelta = Vector2.zero;
-            rt.anchoredPosition = Vector2.zero;
-
-            var tmp = titleObj.GetComponent<TextMeshProUGUI>();
-            if (bannerFont != null) tmp.font = bannerFont;
-            tmp.fontSize = 32;
-            tmp.fontStyle = FontStyles.Bold;
-            tmp.color = titleGoldColor;
-            tmp.outlineWidth = 0.16f;
-            tmp.outlineColor = Color.black;
-            tmp.alignment = TextAlignmentOptions.Center;
-            roundTitleText = tmp;
-        }
-        else if (bannerFont != null && roundTitleText.font != bannerFont)
-        {
-            roundTitleText.font = bannerFont;
-        }
-
-        // Tạo SubText nếu chưa có
-        if (roundSubText == null)
-        {
-            GameObject subObj = new GameObject("SubTitle", typeof(RectTransform), typeof(TextMeshProUGUI));
-            subObj.transform.SetParent(transform, false);
-            var rt = subObj.GetComponent<RectTransform>();
-            rt.anchorMin = new Vector2(0f, 0f);
-            rt.anchorMax = new Vector2(1f, 0.42f);
-            rt.sizeDelta = Vector2.zero;
-            rt.anchoredPosition = Vector2.zero;
-
-            var tmp = subObj.GetComponent<TextMeshProUGUI>();
-            if (bannerFont != null) tmp.font = bannerFont;
-            tmp.fontSize = 20;
-            tmp.fontStyle = FontStyles.Normal;
-            tmp.color = subTextColor;
-            tmp.outlineWidth = 0.14f;
-            tmp.outlineColor = Color.black;
-            tmp.alignment = TextAlignmentOptions.Center;
-            roundSubText = tmp;
-        }
-        else if (bannerFont != null && roundSubText.font != bannerFont)
-        {
-            roundSubText.font = bannerFont;
+            if (roundTitleText != null && roundTitleText.font == null) roundTitleText.font = bannerFont;
+            if (roundSubText != null && roundSubText.font == null) roundSubText.font = bannerFont;
         }
     }
 }

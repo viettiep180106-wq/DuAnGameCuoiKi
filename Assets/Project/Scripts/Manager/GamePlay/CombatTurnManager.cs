@@ -72,6 +72,19 @@ public class CombatTurnManager : MonoBehaviour
         }
     }
 
+    private void OnDestroy()
+    {
+        if (_enemyTurnCoroutine != null)
+        {
+            StopCoroutine(_enemyTurnCoroutine);
+            _enemyTurnCoroutine = null;
+        }
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
     /// <summary>
     /// Bắt đầu trận chiến Turn-based của một Wave
     /// </summary>
@@ -83,26 +96,26 @@ public class CombatTurnManager : MonoBehaviour
 
         SetState(CombatTurnState.PlayerTurn);
 
-        // Mở khóa bàn cờ Match-3 cho lượt người chơi
+        // Mở khóa bàn cờ Match-3 cho lượt người chơi (hoặc khóa ngay nếu không đủ lõi)
         if (BoardController.instance != null)
         {
             BoardController.instance.UnlockBoardInteractions();
         }
         HighlightSkipTurnButton(false);
+        CheckAndHandleEnergyDepletion();
 
         OnPlayerTurnStarted?.Invoke();
     }
 
     /// <summary>
-    /// Tính toán chi phí năng lượng cho lần match tiếp theo trong lượt của Player (GDD Sheet Loop&GamePlay Bảng 2):
-    /// - 3 lần match đầu tiên trong lượt: Luôn MIỄN PHÍ (0 Energy).
-    /// - Từ lần match thứ 4 trở đi: Bắt đầu từ 5 Energy, sau mỗi lần match chi phí TĂNG GẤP ĐÔI (5 -> 10 -> 20 -> 40...).
+    /// Chi phí năng lượng cho mỗi lần match hợp lệ trong lượt của Player:
+    /// Mặc định cố định 5 lõi năng lượng mỗi lần match (cộng thêm ExtraSkillCost nếu bị quái gây debuff).
     /// </summary>
     public int GetNextMatchEnergyCost()
     {
-        if (_playerMatchesThisTurn < 3) return 0; // 3 lần đầu luôn Free
-        int paidStep = _playerMatchesThisTurn - 3; // 0: lần thứ 4 (5), 1: lần thứ 5 (10), 2: lần thứ 6 (20)...
-        return BASE_MATCH_COST * (1 << Mathf.Min(paidStep, 10));
+        Player player = CachedPlayer;
+        int extraCost = player != null ? Mathf.Max(0, player.ExtraSkillCost) : 0;
+        return BASE_MATCH_COST + extraCost;
     }
 
     /// <summary>
@@ -111,26 +124,18 @@ public class CombatTurnManager : MonoBehaviour
     public bool CanPlayerAffordNextMatch()
     {
         int cost = GetNextMatchEnergyCost();
-        if (cost == 0) return true;
         Player player = CachedPlayer;
         return player == null || player.EnergyCores >= cost;
     }
 
     /// <summary>
-    /// Tiêu hao năng lượng khi combo match đá được thực hiện thành công
+    /// Tiêu hao năng lượng cố định khi combo match đá được thực hiện thành công
     /// </summary>
     public bool TryConsumeMatchEnergy()
     {
         if (!IsPlayerTurn) return false;
 
         int cost = GetNextMatchEnergyCost();
-        if (cost == 0)
-        {
-            _playerMatchesThisTurn++;
-            CheckAndHandleEnergyDepletion();
-            return true;
-        }
-
         Player player = CachedPlayer;
         if (player != null)
         {
@@ -140,11 +145,9 @@ public class CombatTurnManager : MonoBehaviour
                 CheckAndHandleEnergyDepletion();
                 return true;
             }
-            else
-            {
-                CheckAndHandleEnergyDepletion();
-                return false;
-            }
+
+            CheckAndHandleEnergyDepletion();
+            return false;
         }
 
         _playerMatchesThisTurn++;
@@ -184,12 +187,12 @@ public class CombatTurnManager : MonoBehaviour
     }
 
     /// <summary>
-    /// Thử tiêu hao 5 Energy khi người chơi thực hiện 1 đòn tấn công / skill
+    /// Thử tiêu hao Energy theo chi phí chuẩn (mặc định 5 + ExtraSkillCost nếu bị debuff)
     /// </summary>
     public bool TryConsumeSkillEnergy()
     {
         Player player = CachedPlayer;
-        int cost = BASE_MATCH_COST + (player != null ? player.ExtraSkillCost : 0);
+        int cost = GetNextMatchEnergyCost();
         if (player == null || player.EnergyCores < cost) return false;
         return player.TrySpendEnergy(cost);
     }
@@ -323,7 +326,7 @@ public class CombatTurnManager : MonoBehaviour
             return;
         }
 
-        // 5. Bắt đầu Round mới: Reset số lần match của Player để lại có 3 lần free
+        // 5. Bắt đầu Round mới: Reset bộ đếm lượt match
         _currentRound++;
         _playerMatchesThisTurn = 0;
         OnRoundChanged?.Invoke(_currentRound);
@@ -346,18 +349,19 @@ public class CombatTurnManager : MonoBehaviour
 
         SetState(CombatTurnState.PlayerTurn);
 
-        // Hiển thị Banner Đỏ chuyển Round và thông báo lượt người chơi từ Round 2 trở đi
-        if (_currentRound >= 2 && RoundNotificationBannerUI.Instance != null)
+        // Hiển thị Banner Đỏ chuyển Round và thông báo lượt người chơi từ Round 2 trở đi (chỉ chạy trong PlayMode)
+        if (_currentRound >= 2 && Application.isPlaying && RoundNotificationBannerUI.Instance != null)
         {
             RoundNotificationBannerUI.Instance.ShowRoundBanner(_currentRound);
         }
 
-        // Mở khóa lại bàn cờ Match-3 cho lượt của người chơi
+        // Mở khóa lại bàn cờ Match-3 cho lượt của người chơi (hoặc khóa ngay nếu không đủ lõi)
         if (BoardController.instance != null)
         {
             BoardController.instance.UnlockBoardInteractions();
         }
         HighlightSkipTurnButton(false);
+        CheckAndHandleEnergyDepletion();
 
         OnPlayerTurnStarted?.Invoke();
     }

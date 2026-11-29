@@ -101,6 +101,14 @@ public class EnemyController : MonoBehaviour
         LoadPrefabFromResource();
     }
 
+    private void OnDestroy()
+    {
+        if (_instance == this)
+        {
+            _instance = null;
+        }
+    }
+
     public void LoadPrefabFromResource()
     {
         listEnemy.Clear();
@@ -154,6 +162,8 @@ public class EnemyController : MonoBehaviour
 
     private int _spawnedFrontCount = 0;
     private int _spawnedBackCount = 0;
+    private int _remainingInitialEnemiesToReward = 0;
+    private int _distributedWaveEnergy = 0;
 
     public void SetUpEnemyInStep(List<Enemy> dataList)
     {
@@ -165,6 +175,8 @@ public class EnemyController : MonoBehaviour
         InitialWaveTotalStat = 0f;
         _spawnedFrontCount = 0;
         _spawnedBackCount = 0;
+        _remainingInitialEnemiesToReward = 0;
+        _distributedWaveEnergy = 0;
 
         int currentLevel = GameManager.instance != null ? GameManager.instance.CurrentLevel : 1;
         StepDifficulty diff = StepDifficulty.Normal;
@@ -184,6 +196,57 @@ public class EnemyController : MonoBehaviour
             InitialWaveTotalStat += (conf.HP + conf.DEF) * e.GetNum();
             StartCoroutine(SpawnEnemyInStep(e.GetNum(), e.GetName(), e.GetRow()));
         }
+
+        _remainingInitialEnemiesToReward = totalEnemiesInWave;
+    }
+
+    public void SetWaveEnergyBudgetForTest(int enemyCount, float totalStat)
+    {
+        totalEnemiesInWave = Mathf.Max(0, enemyCount);
+        InitialWaveTotalStat = Mathf.Max(0f, totalStat);
+        _remainingInitialEnemiesToReward = totalEnemiesInWave;
+        _distributedWaveEnergy = 0;
+    }
+
+    /// <summary>
+    /// Chia và bảo toàn tổng Lõi Năng Lượng rơi ra của toàn bộ đội hình quái gốc trong Wave (tránh thất thoát do làm tròn).
+    /// </summary>
+    public int ConsumeInitialWaveEnergyDrop(int waveEnergy, float enemyStat)
+    {
+        if (waveEnergy <= 0) return 1;
+
+        if (_remainingInitialEnemiesToReward > 0)
+        {
+            _remainingInitialEnemiesToReward--;
+
+            if (_remainingInitialEnemiesToReward == 0)
+            {
+                int remainder = Mathf.Max(1, waveEnergy - _distributedWaveEnergy);
+                _distributedWaveEnergy += remainder;
+                return remainder;
+            }
+
+            int drop = InitialWaveTotalStat > 0f
+                ? Mathf.RoundToInt(waveEnergy * (enemyStat / InitialWaveTotalStat))
+                : waveEnergy / Mathf.Max(1, totalEnemiesInWave);
+
+            drop = Mathf.Max(1, drop);
+            int maxSafe = waveEnergy - _distributedWaveEnergy - _remainingInitialEnemiesToReward;
+            if (maxSafe >= 1)
+            {
+                drop = Mathf.Min(drop, maxSafe);
+            }
+
+            _distributedWaveEnergy += drop;
+            return drop;
+        }
+
+        if (InitialWaveTotalStat > 0f)
+        {
+            return Mathf.Max(1, Mathf.RoundToInt(waveEnergy * (enemyStat / InitialWaveTotalStat)));
+        }
+
+        return Mathf.Max(1, waveEnergy / Mathf.Max(1, totalEnemiesInWave));
     }
 
     public IEnumerator SpawnEnemyInStep(int amount, EnemyType enemyType, EnemyRow row, float distance = 0f)
@@ -204,13 +267,30 @@ public class EnemyController : MonoBehaviour
         Spawn(enemyType, 0f, assignedRow);
     }
 
+    public EnemyBase SpawnSummoned(EnemyType enemyType, EnemyRow assignedRow = EnemyRow.Front)
+    {
+        EnemyBase summoned = SpawnInternal(enemyType, 0f, assignedRow);
+        if (summoned != null)
+        {
+            summoned.isSummoned = true;
+            numEnemy++;
+        }
+        return summoned;
+    }
+
     public void Spawn(EnemyType enemyType, float distance, EnemyRow assignedRow = EnemyRow.Front)
     {
+        SpawnInternal(enemyType, distance, assignedRow);
+    }
+
+    private EnemyBase SpawnInternal(EnemyType enemyType, float distance, EnemyRow assignedRow = EnemyRow.Front)
+    {
         EnemyBase prefab = GetEnemyPrefab(enemyType);
-        if (prefab == null) return;
+        if (prefab == null) return null;
 
         GameObject enemyObj = ObjectPoolingManager.Instance.Spawn(prefab.gameObject, Vector3.zero, Quaternion.identity, transform);
         EnemyBase enemy = enemyObj.GetComponent<EnemyBase>();
+        enemy.isSummoned = false;
         if (enemy.DefaultScale != Vector3.zero)
         {
             enemy.transform.localScale = enemy.DefaultScale;
@@ -367,6 +447,7 @@ public class EnemyController : MonoBehaviour
         }
 
         // Quái đứng cố định trên mặt đất trong suốt trận đấu, không di chuyển/drift vào Player
+        return enemy;
     }
 
     /// <summary>
@@ -470,6 +551,8 @@ public class EnemyController : MonoBehaviour
         _livingEnemies.Clear();
         _deadEnemiesInWave.Clear();
         numEnemy = 0;
+        _remainingInitialEnemiesToReward = 0;
+        _distributedWaveEnergy = 0;
     }
 
     /// <summary>

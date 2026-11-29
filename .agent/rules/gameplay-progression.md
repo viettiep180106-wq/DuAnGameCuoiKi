@@ -57,11 +57,10 @@ Mỗi Wave (từ Wave 1 đến Wave 10) PHẢI tuân thủ chính xác thứ t�
 ---
 
 ## 4. Energy Core Deduction Rules (Quy Tắc Trừ Lõi Năng Lượng)
-- **Áp dụng cho TẤT CẢ các lần match**:
-  - Mỗi cụm 3 viên đá được ghép hợp lệ (dù do người chơi chủ động tráo đá hay do đá rơi ngẫu nhiên tự động ghép tạo Cascade) đều trừ đúng **5 lõi năng lượng** (`Player.Instance.TrySpendEnergy(5)`).
-  - Trừ theo số cụm: $\text{Số lõi trừ} = \max(1, \lfloor \text{Số đá} / 3 \rfloor) \times 5$.
-- Nếu người chơi không đủ 5 lõi năng lượng, không cho phép chủ động tráo đá.
-- Sau mỗi wave hoàn thành, thưởng 10 lõi năng lượng.
+- **Áp dụng cho mỗi lượt match hợp lệ**:
+  - Mỗi lượt tráo đá tạo match hợp lệ đều tiêu hao mặc định **5 lõi năng lượng** (`CombatTurnManager.BASE_MATCH_COST = 5`, cộng thêm `ExtraSkillCost` nếu đang chịu debuff tăng phí từ quái; không có cơ chế miễn phí 3 lượt đầu hay tăng gấp đôi chi phí).
+- Nếu người chơi không đủ lõi năng lượng cho lần match tiếp theo (`< cost`), khóa bàn cờ ngay và nhắc người chơi bấm `[SKIP LƯỢT]`.
+- Không thưởng lõi năng lượng khi kết thúc wave (cả Wave Chiến Đấu và Wave Khám Phá); người chơi nhận lõi khi tiêu diệt quái trong Wave Chiến Đấu (theo công thức chia `waveEnergyReward`) hoặc khi nhận được Buff hồi lõi (`Buff_TaiTao_Energy`) trong Wave Khám Phá.
 
 ---
 

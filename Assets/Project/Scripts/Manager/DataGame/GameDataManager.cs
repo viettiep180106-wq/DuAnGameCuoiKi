@@ -1,10 +1,18 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+
+public enum PrepareTransitionMode
+{
+    InitialBoot = 0,
+    ReturnToHome = 1,
+    EnterMainScene = 2
+}
 
 /// <summary>
 /// Trung tâm quản lý dữ liệu dùng chung và điều phối chuyển scene (DontDestroyOnLoad).
@@ -55,6 +63,7 @@ public class GameDataManager : MonoBehaviour
     [SerializeField] private Shader enemyStatusBurnShader;
 
     [Header("Scene Flow Config")]
+    [SerializeField] private string prepareSceneName = "PrepareScene";
     [SerializeField] private string homeSceneName = "HomeScene";
     [SerializeField] private string mainSceneName = "MainScene";
 
@@ -67,8 +76,11 @@ public class GameDataManager : MonoBehaviour
 
     private bool _isPreloaded;
     private bool _isTransitioningScene;
+    private PrepareTransitionMode _pendingPrepareMode = PrepareTransitionMode.InitialBoot;
 
     public bool IsPreloaded => _isPreloaded;
+    public bool IsTransitioningScene => _isTransitioningScene;
+    public PrepareTransitionMode PendingPrepareMode => _pendingPrepareMode;
     public bool HasLevelData => levelDataArray != null && levelDataArray.Length > 0;
     public IReadOnlyList<LevelDataSO> LevelDataArray => levelDataArray;
     public BuffDebuffDatabase BuffDebuffDatabase => buffDebuffDatabase;
@@ -571,23 +583,108 @@ public class GameDataManager : MonoBehaviour
         return common != null && bosses != null && shader != null;
     }
 
+    public PrepareTransitionMode ConsumePrepareTransitionMode()
+    {
+        PrepareTransitionMode mode = _pendingPrepareMode;
+        _pendingPrepareMode = PrepareTransitionMode.InitialBoot;
+        return mode;
+    }
+
+    /// <summary>
+    /// Rời MainScene quay về HomeScene theo luồng chuẩn qua PrepareScene để hiển thị tiến trình chờ mượt mà.
+    /// </summary>
+    public void LoadHomeViaPrepareScene()
+    {
+        if (_isTransitioningScene) return;
+
+        PrepareForMainSceneExit();
+        _pendingPrepareMode = PrepareTransitionMode.ReturnToHome;
+
+        if (Application.CanStreamedLevelBeLoaded(prepareSceneName))
+        {
+            StartSceneTransition(prepareSceneName);
+            return;
+        }
+
+        LoadHomeSceneDirect();
+    }
+
+    /// <summary>
+    /// Chuyển thẳng sang HomeScene (chỉ dùng nội bộ trong PrepareSceneController sau khi chạy xong tiến trình).
+    /// </summary>
+    public void LoadHomeSceneDirect()
+    {
+        _pendingPrepareMode = PrepareTransitionMode.InitialBoot;
+        StartSceneTransition(homeSceneName);
+    }
+
     public void LoadHomeScene()
     {
-        StartSceneTransition(homeSceneName);
+        LoadHomeSceneDirect();
     }
 
     public void LoadMainScene(int level = -1)
     {
+        LoadMainViaPrepareScene(level);
+    }
+
+    /// <summary>
+    /// Vào MainScene theo luồng chuẩn qua PrepareScene để hiển thị tiến trình chuẩn bị màn chơi mượt mà.
+    /// </summary>
+    public void LoadMainViaPrepareScene(int level = -1)
+    {
+        if (_isTransitioningScene) return;
+
+        PrepareForMainSceneExit();
         if (level > 0)
         {
             SelectLevel(level);
         }
+
+        _pendingPrepareMode = PrepareTransitionMode.EnterMainScene;
+
+        if (Application.CanStreamedLevelBeLoaded(prepareSceneName))
+        {
+            StartSceneTransition(prepareSceneName);
+            return;
+        }
+
+        LoadMainSceneDirect(-1);
+    }
+
+    /// <summary>
+    /// Chuyển thẳng sang MainScene (chỉ dùng nội bộ trong PrepareSceneController sau khi chạy xong tiến trình).
+    /// </summary>
+    public void LoadMainSceneDirect(int level = -1)
+    {
+        if (_isTransitioningScene) return;
+
+        PrepareForMainSceneExit();
+        if (level > 0)
+        {
+            SelectLevel(level);
+        }
+
+        _pendingPrepareMode = PrepareTransitionMode.InitialBoot;
         StartSceneTransition(mainSceneName);
     }
 
     public void RestartCurrentScene()
     {
+        if (_isTransitioningScene) return;
+
+        PrepareForMainSceneExit();
         StartSceneTransition(SceneManager.GetActiveScene().name);
+    }
+
+    public void PrepareForMainSceneExit()
+    {
+        Time.timeScale = 1f;
+        if (EnergyCoreFlyManager.Instance != null)
+        {
+            EnergyCoreFlyManager.Instance.FlushPendingEnergy();
+        }
+        DOTween.KillAll(false);
     }
 
     public Coroutine StartSceneTransition(string sceneName)

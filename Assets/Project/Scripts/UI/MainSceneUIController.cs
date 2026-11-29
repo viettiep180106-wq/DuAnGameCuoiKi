@@ -29,7 +29,6 @@ public class MainSceneUIController : MonoBehaviour
 
     private Tween pulseTween;
     private bool isIntroTriggered = false;
-    private int _lastTrackedEnergy = -1;
 
     private void Awake()
     {
@@ -40,12 +39,12 @@ public class MainSceneUIController : MonoBehaviour
 
         if (settingsButton != null && settingsPopup != null)
         {
-            settingsButton.onClick.AddListener(settingsPopup.OpenPopup);
+            settingsButton.onClick.AddListener(OnSettingsButtonClicked);
         }
 
         if (pauseButton != null && pausePopup != null)
         {
-            pauseButton.onClick.AddListener(pausePopup.OpenPauseMenu);
+            pauseButton.onClick.AddListener(OnPauseButtonClicked);
         }
 
         if (startStepButton != null)
@@ -119,9 +118,7 @@ public class MainSceneUIController : MonoBehaviour
 
         if (Player.Instance != null)
         {
-            Player.Instance.OnEnergyCoresChanged += UpdateCoinUI;
-            _lastTrackedEnergy = Player.Instance.EnergyCores;
-            UpdateCoinUI(_lastTrackedEnergy);
+            UpdateCoinUI(Player.Instance.EnergyCores);
         }
 
         if (GameManager.instance == null || GameManager.instance.CurrentState == GamePlayState.Lobby)
@@ -131,16 +128,6 @@ public class MainSceneUIController : MonoBehaviour
                 EnemyController.instance.ClearAllEnemies();
             }
             ShowStartCombatButton();
-        }
-    }
-
-    private void Update()
-    {
-        // Đồng bộ liên tục 100% số lõi năng lượng với PlayerStatsUI, chống lệch số khi chi tiêu ở sự kiện
-        if (Player.Instance != null && _lastTrackedEnergy != Player.Instance.EnergyCores)
-        {
-            _lastTrackedEnergy = Player.Instance.EnergyCores;
-            UpdateCoinUI(_lastTrackedEnergy);
         }
     }
 
@@ -635,6 +622,18 @@ public class MainSceneUIController : MonoBehaviour
         });
     }
 
+    private void OnSettingsButtonClicked()
+    {
+        if (pausePopup != null && pausePopup.IsOpen) return;
+        if (settingsPopup != null) settingsPopup.OpenPopup();
+    }
+
+    private void OnPauseButtonClicked()
+    {
+        if (settingsPopup != null && settingsPopup.IsOpen) return;
+        if (pausePopup != null) pausePopup.OpenPauseMenu();
+    }
+
     private void OnDestroy()
     {
         pulseTween?.Kill();
@@ -642,9 +641,9 @@ public class MainSceneUIController : MonoBehaviour
         {
             GameManager.instance.OnGameStateChanged -= HandleGameStateChanged;
         }
-        if (Player.Instance != null)
+        if (Instance == this)
         {
-            Player.Instance.OnEnergyCoresChanged -= UpdateCoinUI;
+            Instance = null;
         }
     }
 }

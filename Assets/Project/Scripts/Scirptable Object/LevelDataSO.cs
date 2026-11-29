@@ -22,11 +22,30 @@ public class LevelDataSO : ScriptableObject
     }
 }
 [Serializable]
+public struct LevelRewardOverride
+{
+    public int firstClearGold;
+    public int firstClearGem;
+    public int firstClearStamina;
+    public int repeatGold;
+    public int repeatGem;
+    public int repeatStamina;
+
+    public bool HasAnyOverride(bool isFirstClear)
+    {
+        return isFirstClear
+            ? (firstClearGold > 0 || firstClearGem > 0 || firstClearStamina > 0)
+            : (repeatGold > 0 || repeatGem > 0 || repeatStamina > 0);
+    }
+}
+
+[Serializable]
 public class LevelData
 {
     [SerializeField] private int level = 0;
     [SerializeField] private Vector2Int sizeGird;
     [SerializeField] private List<StepData> listStep = new List<StepData>();
+    [SerializeField] private LevelRewardOverride rewardOverride;
 
     public LevelData(int lv, Vector2Int size, List<StepData> list)
     {
@@ -38,6 +57,8 @@ public class LevelData
     public int GetLevel() => level;
     public Vector2Int GetSize() => sizeGird;
     public List<StepData> GetListStepData() => listStep;
+    public LevelRewardOverride GetRewardOverride() => rewardOverride;
+    public void SetRewardOverride(LevelRewardOverride customReward) => rewardOverride = customReward;
 }
 [Serializable]
 public enum StepDifficulty

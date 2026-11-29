@@ -20,4 +20,4 @@ MonoBehaviour:
   critRate: 0.1
   critDmg: 1
   speed: 0.8
-  initialEnergyCores: 1000
+  initialEnergyCores: 50

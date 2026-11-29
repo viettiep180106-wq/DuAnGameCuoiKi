@@ -1,8 +1,10 @@
 using UnityEngine;
 using UnityEngine.UI;
+using DG.Tweening;
 
 /// <summary>
 /// Gắn trực tiếp lên Button trong scene để chuyển màn thông qua GameDataManager.
+/// Hỗ trợ kiểm tra & trừ Thể lực khi Xuất phát vào MainScene.
 /// </summary>
 [RequireComponent(typeof(Button))]
 public class SceneTransitionButton : MonoBehaviour
@@ -15,6 +17,7 @@ public class SceneTransitionButton : MonoBehaviour
 
     [SerializeField] private TargetScene targetScene = TargetScene.MainScene;
     [SerializeField] private int levelNumber = 1;
+    [SerializeField] private int staminaCost = 0;
 
     private Button _button;
 
@@ -42,11 +45,20 @@ public class SceneTransitionButton : MonoBehaviour
 
         if (targetScene == TargetScene.HomeScene)
         {
-            mgr.LoadHomeScene();
+            mgr.LoadHomeViaPrepareScene();
+            return;
         }
-        else
+
+        if (staminaCost > 0 && Application.isPlaying && CurrencyManager.HasInstance)
         {
-            mgr.LoadMainScene(levelNumber);
+            if (!CurrencyManager.Instance.TrySpendStaminaForStage(staminaCost))
+            {
+                transform.DOKill();
+                transform.DOShakePosition(0.25f, new Vector3(10f, 0f, 0f), 14);
+                return;
+            }
         }
+
+        mgr.LoadMainScene(levelNumber);
     }
 }

@@ -143,6 +143,10 @@ public class SkillPassiveManager : MonoBehaviour
         {
             CombatTurnManager.Instance.OnPlayerTurnStarted -= HandlePlayerTurnStarted;
         }
+        if (_instance == this)
+        {
+            _instance = null;
+        }
     }
 
     private void HandlePlayerTurnStarted()

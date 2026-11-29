@@ -90,23 +90,109 @@ public class GameLoopAndCleanupTests
     }
 
     [Test]
-    public void Test_EnergyCoreFlyManager_CreditsPlayerDirectly_WithoutSpawningObjects()
+    public void Test_EnergyCoreFlyManager_CreditsPlayerAndCalculatesVisualOrbs()
     {
         // Arrange
         GameObject mgrObj = new GameObject("EnergyCoreFlyManager", typeof(RectTransform), typeof(EnergyCoreFlyManager));
         var mgr = mgrObj.GetComponent<EnergyCoreFlyManager>();
         _player.SetStatsForTest(500f, 200f, 50);
 
-        int initialChildCount = mgrObj.transform.childCount;
-
-        // Act: Thưởng 20 lõi
+        // Act: Trong EditMode (không chạy coroutine PlayMode), SpawnFlyingCores fallback cộng ngay để test an toàn
         mgr.SpawnFlyingCores(Vector3.zero, 20);
+        mgr.FlushPendingEnergy();
 
-        // Assert: Năng lượng được cộng thẳng vào Player, không sinh thêm object con
-        Assert.AreEqual(70, _player.EnergyCores, "Năng lượng phải được cộng trực tiếp vào Player (50 + 20 = 70)");
-        Assert.AreEqual(initialChildCount, mgrObj.transform.childCount, "Không được sinh ra GameObject UI con gây rác màn hình");
+        // Assert: Năng lượng được cộng chính xác (50 + 20 = 70), không cộng đúp khi Flush
+        Assert.AreEqual(70, _player.EnergyCores, "Năng lượng phải được cộng chính xác vào Player (50 + 20 = 70)");
+        Assert.AreEqual(0, mgr.PendingFlyingEnergy, "Pending energy phải về 0 sau khi cộng / flush");
+        Assert.AreEqual(1, EnergyCoreFlyManager.CalculateVisualCoreCount(2), "2 lõi -> 1 viên bay đại diện");
+        Assert.AreEqual(4, EnergyCoreFlyManager.CalculateVisualCoreCount(12), "12 lõi -> 4 viên bay đại diện");
+        Assert.AreEqual(5, EnergyCoreFlyManager.CalculateVisualCoreCount(20), "20 lõi -> tối đa 5 viên bay đại diện");
 
         Object.DestroyImmediate(mgrObj);
+    }
+
+    [Test]
+    public void Test_EnemyBase_Deid_IgnoresDuplicateKill_AndReviveDrops5Cores()
+    {
+        GameObject ecObj = new GameObject("EnemyController", typeof(EnemyController));
+        var ec = ecObj.GetComponent<EnemyController>();
+        typeof(EnemyController).GetField("_instance", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic)
+            ?.SetValue(null, ec);
+
+        GameObject enemyObj = new GameObject("EnemyTest", typeof(BoxCollider2D), typeof(EnemyAnimationController), typeof(EnemyBase));
+        var enemy = enemyObj.GetComponent<EnemyBase>();
+        enemy.SetStatsForTest(100f, 10f, EnemyRow.Front);
+        ec.RegisterEnemy(enemy);
+        ec.numEnemy = 1;
+        ec.totalEnemiesInWave = 1;
+        _player.SetStatsForTest(500f, 200f, 50);
+
+        // Chết lần 1 -> rơi lõi (fallback waveEnergy = 25)
+        enemy.Deid();
+        int energyAfterFirstDeath = _player.EnergyCores;
+        Assert.Greater(energyAfterFirstDeath, 50, "Quái chết lần 1 phải rơi lõi năng lượng");
+        Assert.AreEqual(0, ec.numEnemy, "numEnemy chỉ giảm 1 lần");
+
+        // Gọi Deid / TakeDamage lần 2 trên quái đã chết -> PHẢI bị bỏ qua
+        enemy.TakeDamage(999f, false, ElementType.Fire);
+        enemy.Deid();
+        Assert.AreEqual(energyAfterFirstDeath, _player.EnergyCores, "Không được cộng trùng lõi khi Deid/TakeDamage gọi lại trên quái đã chết");
+        Assert.AreEqual(0, ec.numEnemy, "numEnemy không được giảm âm");
+
+        // Hồi sinh quái -> chết lại rơi đúng 5 lõi cố định
+        enemy.ReviveWithHP(50f);
+        ec.RegisterEnemy(enemy);
+        ec.numEnemy = 1;
+        enemy.Deid();
+        Assert.AreEqual(energyAfterFirstDeath + 5, _player.EnergyCores, "Quái hồi sinh chết lại phải rơi cố định 5 lõi");
+
+        Object.DestroyImmediate(enemyObj);
+        Object.DestroyImmediate(ecObj);
+    }
+
+    [Test]
+    public void Test_EnemyController_ConsumeInitialWaveEnergyDrop_PreservesExactWaveTotal()
+    {
+        GameObject ecObj = new GameObject("EnemyController", typeof(EnemyController));
+        var ec = ecObj.GetComponent<EnemyController>();
+
+        // 5 quái cân bằng chia tổng 12 lõi (Wave 3): 12 * 0.2 = 2.4 -> không được thất thoát xuống 10
+        ec.SetWaveEnergyBudgetForTest(5, 500f);
+        int sumWave12 = 0;
+        for (int i = 0; i < 5; i++)
+        {
+            sumWave12 += ec.ConsumeInitialWaveEnergyDrop(12, 100f);
+        }
+        Assert.AreEqual(12, sumWave12, "Tổng lõi rơi của 5 quái phải khớp chính xác 12 lõi");
+
+        // 5 quái lệch stat (4 con 480, 1 con 300 -> tổng 2220) chia 18 lõi (Wave 1)
+        ec.SetWaveEnergyBudgetForTest(5, 2220f);
+        int sumWave18 = 0;
+        sumWave18 += ec.ConsumeInitialWaveEnergyDrop(18, 480f);
+        sumWave18 += ec.ConsumeInitialWaveEnergyDrop(18, 480f);
+        sumWave18 += ec.ConsumeInitialWaveEnergyDrop(18, 480f);
+        sumWave18 += ec.ConsumeInitialWaveEnergyDrop(18, 480f);
+        sumWave18 += ec.ConsumeInitialWaveEnergyDrop(18, 300f);
+        Assert.AreEqual(18, sumWave18, "Tổng lõi rơi của đội hình lệch stat phải khớp chính xác 18 lõi");
+
+        Object.DestroyImmediate(ecObj);
+    }
+
+    [Test]
+    public void Test_GameManager_HandleWaveCleared_DoesNotGrantExtraWaveEndEnergy()
+    {
+        GameObject gmObj = new GameObject("GameManager", typeof(GameManager));
+        var gm = gmObj.GetComponent<GameManager>();
+        GameManager.instance = gm;
+        _player.SetStatsForTest(500f, 200f, 50);
+
+        gm.HandleWaveCleared();
+
+        Assert.AreEqual(50, _player.EnergyCores, "Kết thúc wave KHÔNG được tự cộng thêm +10 lõi năng lượng");
+        Assert.AreEqual(GamePlayState.InterWaveReward, gm.CurrentState);
+
+        GameManager.instance = null;
+        Object.DestroyImmediate(gmObj);
     }
 
     [Test]
