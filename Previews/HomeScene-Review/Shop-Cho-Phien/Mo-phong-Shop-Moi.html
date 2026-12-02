@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mô phỏng Chợ phiên (ShopBG) mới · Chờ duyệt</title>
+<style>
+@font-face{font-family:Nunito;src:url('../../../Assets/Project/Fonts/Nunito-Black.ttf');font-weight:900}
+*{box-sizing:border-box;user-select:none}
+body{margin:0;padding:14px 12px 28px;background:#eadccb;color:#4c3025;font:900 15px/1.25 Nunito,system-ui,sans-serif}
+.toolbar{width:min(100%,640px);margin:0 auto 12px;padding:10px 12px;border-radius:14px;background:#fff7e8;border:2px solid #8d5b36;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between}
+.toolbar .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.toolbar button{padding:6px 11px;border-radius:9px;border:2px solid #4c3025;background:#f3dfbe;color:#4c3025;font:inherit;font-size:13px;cursor:pointer}
+.toolbar button.active{background:#ffce63;box-shadow:inset 0 -2px #d98d36}
+.note{width:min(100%,640px);margin:0 auto 10px;font-size:12.5px;color:#5b2b19;text-align:center}
+
+main{position:relative;margin:auto;width:min(100%,540px);aspect-ratio:1080/1920;container-type:inline-size;background:#111;border-radius:16px;overflow:hidden;box-shadow:0 16px 40px rgba(42,24,10,.28)}
+main.r9195{width:min(100%,465px);aspect-ratio:1080/2340}
+
+/* Giả lập vùng HUD (trên 7.3%) & BarToogle (dưới 10.1%) giống trong Unity - không thêm phần đen vào scene thật */
+.unity-hud{position:absolute;left:0;right:0;top:0;height:7.3%;background:linear-gradient(180deg,#5297b8,#4a8ba9);border-bottom:2px solid #2b4a56;display:flex;align-items:center;justify-content:space-between;padding:0 2.5cqw;color:#fff;font-size:2.9cqw;z-index:20}
+.hud-pill{background:rgba(48,30,18,.78);border:2px solid #2b180b;border-radius:999px;padding:.5cqw 1.8cqw;display:flex;align-items:center;gap:1cqw}
+.hud-pill img{width:3.8cqw;height:3.8cqw;object-fit:contain}
+.unity-dock{position:absolute;left:0;right:0;bottom:0;height:10.1%;background:linear-gradient(180deg,#9b6036,#744222);border-top:.45cqw solid #3f210e;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:0 2cqw;z-index:20}
+.dock-item{display:grid;place-items:center;height:82%;border-radius:2.2cqw}
+.dock-item.sel{background:linear-gradient(180deg,#ffdd74,#f7ad2b);border:.45cqw solid #4c3025;transform:translateY(-8%)}
+.dock-item img{height:6.8cqw;object-fit:contain}
+
+.shop{position:absolute;left:0;right:0;top:7.3%;bottom:10.0%;display:flex;flex-direction:column;overflow:hidden;background:#385e59}
+header{height:9cqw;flex:none;display:grid;place-items:center;background:#335e58;border-bottom:.5cqw solid #253d34}
+header h1{margin:0;letter-spacing:.1cqw;font-size:4.9cqw;color:#fff1d4;text-shadow:0 .38cqw #23433a}
+.tabs{height:9.8cqw;display:grid;grid-template-columns:1fr 1fr;flex:none;border-bottom:.55cqw solid #4c3025}
+.tab-btn{display:flex;align-items:center;justify-content:center;gap:1.5cqw;background:#8a573d;border:0;color:#fff0ce;font:inherit;font-size:3.7cqw;cursor:pointer;box-shadow:inset 0 .42cqw #b77e52}
+.tab-btn img{width:5.6cqw;height:5.6cqw;object-fit:contain}
+.tab-btn+.tab-btn{border-left:.5cqw solid #4c3025}
+.tab-btn[aria-selected=true]{background:#ffce63;color:#4c3025;box-shadow:inset 0 .46cqw #ffe6a6,inset 0 -.58cqw #d98d36}
+
+.stage{position:relative;flex:1;min-height:0;overflow:hidden}
+.backdrop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center center;pointer-events:none}
+[hidden]{display:none!important}
+
+/* ================= TIỀN TỆ ================= */
+.cur-wrap{position:absolute;left:4.2%;right:4.2%;bottom:1.8%;top:35.2%;display:flex;flex-direction:column;justify-content:space-between;gap:1.1cqw}
+main.r9195 .cur-wrap{top:36.2%;left:3.2%;right:3.2%}
+.starter{position:relative;height:21.5%;border-radius:2.4cqw;border:.4cqw solid #6d4019;background:url('../../../Assets/Project/Sprite/AssetHome/Dot_4/Cua_hang/exec-0e4387d8-7368-476f-97af-054fc56eef94.png') center/100% 100% no-repeat;display:grid;grid-template-columns:19% 53% 28%;align-items:center;padding:1% 1.8%}
+.starter-capy{width:100%;height:96%;object-fit:contain}
+.starter-mid{display:flex;flex-direction:column;align-items:center;gap:.4cqw}
+.starter-title{font-size:3.6cqw;color:#5b2b19;line-height:1.05}
+.starter-sub{font-size:2.1cqw;color:#5b2b19}
+.starter-packs{display:flex;gap:1.4cqw;margin-top:.3cqw;align-items:flex-end}
+.mini-pack{position:relative;width:7.2cqw;display:grid;place-items:center}
+.mini-pack img{width:6cqw;height:5.4cqw;object-fit:contain}
+.mini-tag{background:#fff3d6;border:.25cqw solid #6f4022;border-radius:1.2cqw;padding:.15cqw .7cqw;font-size:1.7cqw;color:#5b2b19;margin-top:-.9cqw}
+.starter-right{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%}
+.flags{width:85%;height:34%;object-fit:contain;margin-bottom:.4cqw}
+.price-btn{background:url('../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/03-Cua-hang-Tien-te/nut-gia-vang.png') center/100% 100% no-repeat;padding:1.2cqw 2.4cqw;font-size:2.55cqw;color:#4c3025;white-space:nowrap}
+
+.wood-header{margin:0 auto -.8cqw;z-index:2;height:4.9cqw;padding:0 4.5cqw;background:url('../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/03-Cua-hang-Tien-te/bien-phan-muc-go.png') center/100% 100% no-repeat;display:flex;align-items:center;gap:1.1cqw;color:#fff;font-size:2.6cqw;text-shadow:0 .25cqw #3d1d0c}
+.wood-header img{width:3.2cqw;height:3.2cqw;object-fit:contain}
+
+.daily-zone{display:flex;flex-direction:column;gap:1cqw;height:48%}
+.daily-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6cqw;flex:1.05;padding-top:1cqw}
+.daily-card{background:url('../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/10-Phong-ban-Thap/o-ruong-thuong.png') center/100% 100% no-repeat;padding:1.1cqw 1.3cqw 1cqw;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.daily-top{display:flex;align-items:center;gap:1cqw;width:100%;justify-content:center}
+.daily-top img{width:6.4cqw;height:5.4cqw;object-fit:contain}
+.daily-top .dtxt{text-align:center;line-height:1.1;color:#5b2b19}
+.daily-top .dname{font-size:2.25cqw}
+.daily-top .dqty{font-size:2.65cqw}
+.claim-btn{position:relative;width:82%;padding:.7cqw 0;text-align:center;background:url('../../../Assets/Project/Sprite/AssetHome/Dot_1/nen-nut-xanh.png') center/100% 100% no-repeat;color:#fff;font-size:2.3cqw}
+.claim-dot{position:absolute;right:8%;top:-12%;width:2cqw;height:2cqw;border-radius:50%;background:#ff3b30;border:.25cqw solid #fff}
+
+.gem-grid{display:grid;grid-template-columns:1fr 1fr;gap:1cqw 2cqw;flex:1.15}
+.gem-pack{background:url('../../../Assets/Project/Sprite/AssetHome/Dot_4/Cua_hang/Tien_te/o-goi-ngoc-ngang.png') center/100% 100% no-repeat;display:flex;align-items:center;justify-content:space-between;padding:.8cqw 2.2cqw}
+.gem-pack img{width:8.2cqw;height:6.6cqw;object-fit:contain}
+.gem-info{display:flex;flex-direction:column;align-items:center;gap:.4cqw;flex:1}
+.gem-info span{font-size:2.7cqw;color:#5b2b19}
+.gem-info .gprice{background:url('../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/03-Cua-hang-Tien-te/nut-gia-vang.png') center/100% 100% no-repeat;padding:.55cqw 3.2cqw;font-size:2.2cqw;color:#323232}
+
+.swap-zone{display:flex;flex-direction:column;height:27%}
+.swap-box{flex:1;background:url('../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/10-Phong-ban-Thap/de-nhan-thap.png') center/100% 100% no-repeat;padding:1.8cqw 2.4cqw 1.2cqw;display:flex;flex-direction:column;justify-content:space-around}
+.swap-row{display:grid;grid-template-columns:28% 12% 28% 28%;align-items:center;justify-items:center}
+.swap-cell{display:flex;align-items:center;gap:.8cqw;color:#5b2b19;font-size:2.7cqw}
+.swap-cell img{width:5.4cqw;height:4.8cqw;object-fit:contain}
+.swap-arrow{width:3.6cqw;height:3.2cqw;object-fit:contain}
+.swap-btn{width:100%;text-align:center;padding:.85cqw 0;background:url('../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/03-Cua-hang-Tien-te/nut-gia-vang.png') center/100% 100% no-repeat;color:#323232;font-size:2.65cqw}
+
+/* ================= GACHA ================= */
+.gacha-machine{position:absolute;pointer-events:none;object-fit:contain;filter:drop-shadow(0 1.2cqw 1cqw rgba(40,18,5,.42))}
+.panel-guar{position:absolute;background:url('../../../Assets/Project/Sprite/AssetHome/Dot_4/Cua_hang/Gacha/bang-bao-hiem.png') center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;color:#5b2b19;text-align:center}
+.guar-title{font-size:2.9cqw;line-height:1.05}
+.guar-sub{font-size:2.25cqw;margin:.25cqw 0 .55cqw}
+.guar-track{width:84%;height:11.5%;background:url('../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/04-Cua-hang-Gacha/nen-thanh-moc.png') center/100% 100% no-repeat;display:grid;grid-template-columns:repeat(7,1fr);align-items:center;padding:0 1.2%}
+.milestone{position:relative;display:grid;place-items:center;height:200%}
+.milestone img.box{width:95%;height:95%;object-fit:contain}
+.milestone img.chk{position:absolute;width:100%;height:100%;object-fit:contain}
+
+.panel-odds{position:absolute;background:url('../../../Assets/Project/Sprite/AssetHome/Dot_4/Cua_hang/Gacha/bang-ty-le.png') center/100% 100% no-repeat;padding:1.4cqw 1.8cqw 1.6cqw;display:flex;flex-direction:column;color:#5b2b19}
+.odds-hd{display:flex;align-items:center;justify-content:space-between;padding:0 .5cqw .7cqw;position:relative}
+.odds-hd span{font-size:2.85cqw;margin:auto}
+.odds-info{position:absolute;right:-.2cqw;top:-.1cqw;width:4.4cqw;height:4.4cqw;background:url('../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/04-Cua-hang-Gacha/nen-nut-thong-tin-tron.png') center/contain no-repeat;display:grid;place-items:center;font-size:2.7cqw;color:#5b2b19;cursor:pointer}
+.odds-rows{flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:.45cqw}
+.odds-row{flex:1;background:url('../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/04-Cua-hang-Gacha/nen-hang-ty-le-gacha.png') center/100% 100% no-repeat;display:grid;grid-template-columns:16% 1fr auto;align-items:center;padding:0 1.2cqw 0 .6cqw;gap:.45cqw;font-size:1.85cqw;white-space:nowrap}
+.odds-row img{width:100%;height:82%;object-fit:contain}
+
+/* Bố cục A: Biển Bảo đảm treo khớp thanh gỗ trên trái, Máy giữa, Bảng Tỷ lệ bên phải dưới đèn lồng */
+.gacha.mode-a .panel-guar{left:4.2%;top:2.2%;width:31.8%;height:25.2%;padding:0 1.4% 2.1%}
+.gacha.mode-a .gacha-machine{left:30.8%;top:5.2%;width:35.2%;height:45.2%}
+.gacha.mode-a .panel-odds{right:2%;top:21.5%;width:31.5%;height:28.5%}
+main.r9195 .gacha.mode-a .panel-guar{left:2.4%;top:2.8%;width:33.5%;height:22.2%}
+main.r9195 .gacha.mode-a .gacha-machine{left:30.5%;top:9.5%;width:35.2%;height:39.5%}
+main.r9195 .gacha.mode-a .panel-odds{right:1.6%;top:23.8%;width:32.8%;height:25.5%}
+main.r9195 .odds-row{font-size:1.72cqw;padding:0 .9cqw 0 .45cqw;gap:.3cqw}
+main.r9195 .feat-card span{font-size:1.92cqw}
+
+/* Bố cục B: Máy bên phải Capybara (giữa), cột phải xếp dọc Bảo đảm + Tỷ lệ giống cũ */
+.gacha.mode-b .gacha-machine{left:25.5%;top:5.5%;width:38.5%;height:46%}
+.gacha.mode-b .panel-guar{right:2.4%;top:0.8%;width:33.5%;height:23.5%;padding:0 1.5% 2%}
+.gacha.mode-b .panel-odds{right:2.4%;top:24.8%;width:33.5%;height:25.5%}
+main.r9195 .gacha.mode-b .gacha-machine{left:24.5%;top:9%;width:39.5%;height:41%}
+main.r9195 .gacha.mode-b .panel-guar{right:2%;top:3%;width:35%;height:21.5%}
+main.r9195 .gacha.mode-b .panel-odds{right:2%;top:25.2%;width:35%;height:24%}
+
+/* Thưởng nổi bật + 2 nút Quay nằm gọn trên thân quầy gỗ phía dưới */
+.featured{position:absolute;left:4%;right:4%;top:52.2%;height:28.5%;display:flex;flex-direction:column}
+.feat-ribbon{margin:0 auto -2.2cqw;z-index:2;width:58%;height:6.4cqw;background:url('../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/04-Cua-hang-Gacha/bang-ten-phan-thuong.png') center/100% 100% no-repeat;display:grid;place-items:center;font-size:3.2cqw;color:#5b2b19}
+.feat-box{flex:1;background:url('../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/04-Cua-hang-Gacha/panel-thuong-noi-bat.png') center/100% 100% no-repeat;padding:4cqw 2.4cqw 2cqw;display:grid;grid-template-columns:repeat(4,1fr);gap:1.5cqw}
+.feat-card{background:url('../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/04-Cua-hang-Gacha/o-thuong-vien-vang.png') center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:1cqw .6cqw .9cqw;text-align:center;color:#5b2b19}
+.feat-card.dim{filter:saturate(.85) brightness(.95)}
+.feat-card img{width:64%;height:56%;object-fit:contain}
+.feat-card span{font-size:2.15cqw;line-height:1.1}
+
+.spin-row{position:absolute;left:5%;right:5%;top:82.5%;bottom:2.2%;display:grid;grid-template-columns:1fr 1fr;gap:4cqw}
+.spin-btn{background:url('../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/04-Cua-hang-Gacha/nut-quay-gacha.png') center/100% 100% no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#5b2b19;cursor:pointer;padding-bottom:.4cqw}
+.spin-cost{display:flex;align-items:center;gap:.8cqw;font-size:2.6cqw}
+.spin-cost img{width:3.8cqw;height:3.2cqw;object-fit:contain}
+.spin-lbl{font-size:4.1cqw;line-height:1.05}
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+  <div class="grp">
+    <span>Tab:</span>
+    <button type="button" id="btn-tab-cur" class="active">Tiền Tệ</button>
+    <button type="button" id="btn-tab-gacha">Gacha</button>
+  </div>
+  <div class="grp" id="gacha-modes">
+    <span>Gacha:</span>
+    <button type="button" id="btn-mode-a" class="active">A · Treo Bảo đảm góc trái</button>
+    <button type="button" id="btn-mode-b">B · 2 bảng cột phải</button>
+  </div>
+  <div class="grp">
+    <span>Tỷ lệ:</span>
+    <button type="button" id="btn-r916" class="active">9:16</button>
+    <button type="button" id="btn-r9195">9:19,5</button>
+  </div>
+</div>
+
+<div class="note">
+  Mô phỏng dùng ảnh gốc từ <b>Asset-Tach</b> &amp; sprite UI thật trong <b>HomeScene.unity</b>. Thanh HUD trên &amp; Dock dưới chỉ là minh họa giữ nguyên như game thật (không có dải đen khi ghép vào Unity).
+</div>
+
+<main id="frame">
+  <div class="unity-hud">
+    <div class="hud-pill"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_1/avatar-capy-khan-do.png" alt=""><span>Lv.12</span></div>
+    <div class="hud-pill"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_1/icon-vang.png" alt=""><span>12.480 +</span></div>
+    <div class="hud-pill"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_1/icon-ngoc.png" alt=""><span>320 +</span></div>
+    <div class="hud-pill"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_6/Nhan_vat/icon-da-ky-nang-tim.png" alt=""><span>30/30 +</span></div>
+  </div>
+
+  <section class="shop">
+    <header><h1>Chợ phiên</h1></header>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" class="tab-btn" id="tab-currency" aria-selected="true"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_1/icon-vang.png" alt="">Tiền Tệ</button>
+      <button type="button" role="tab" class="tab-btn" id="tab-gacha" aria-selected="false"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_1/icon-ngoc.png" alt="">Gacha</button>
+    </div>
+
+    <!-- TAB 1: TIỀN TỆ -->
+    <div class="stage" id="panel-currency">
+      <img class="backdrop" src="Asset-Tach/background-tien-te.png" alt="">
+      <div class="cur-wrap">
+        <div class="starter">
+          <img class="starter-capy" src="../../../Assets/Project/Sprite/AssetHome/Dot_4/Cua_hang/Tien_te/capy-quy-khoi-dau.png" alt="">
+          <div class="starter-mid">
+            <div class="starter-title">Quỹ Khởi Đầu</div>
+            <div class="starter-sub">Ưu đãi chỉ 1 lần!</div>
+            <div class="starter-packs">
+              <div class="mini-pack"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_1/icon-cum-ngoc.png" alt=""><span class="mini-tag">x1200</span></div>
+              <div class="mini-pack"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_1/icon-cum-vang.png" alt=""><span class="mini-tag">x50000</span></div>
+              <div class="mini-pack"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_6/Nhan_vat/icon-da-ky-nang-tim.png" alt=""><span class="mini-tag">x120</span></div>
+            </div>
+          </div>
+          <div class="starter-right">
+            <img class="flags" src="../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/03-Cua-hang-Tien-te/day-co-banner.png" alt="">
+            <div class="price-btn">99.000đ</div>
+          </div>
+        </div>
+
+        <div class="daily-zone">
+          <div class="wood-header"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_4/Cua_hang/Tien_te/icon-lich-qua.png" alt=""><span>Quà mỗi ngày</span></div>
+          <div class="daily-row">
+            <div class="daily-card">
+              <div class="daily-top"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_1/icon-cum-vang.png" alt=""><div class="dtxt"><div class="dname">vàng</div><div class="dqty">x5000</div></div></div>
+              <div class="claim-btn">Nhận<span class="claim-dot"></span></div>
+            </div>
+            <div class="daily-card">
+              <div class="daily-top"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_1/icon-cum-ngoc.png" alt=""><div class="dtxt"><div class="dname">Ngọc</div><div class="dqty">x50</div></div></div>
+              <div class="claim-btn">Nhận<span class="claim-dot"></span></div>
+            </div>
+            <div class="daily-card">
+              <div class="daily-top"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_6/Nhan_vat/icon-da-ky-nang-tim.png" alt=""><div class="dtxt"><div class="dname">Gem</div><div class="dqty">x50</div></div></div>
+              <div class="claim-btn">Nhận<span class="claim-dot"></span></div>
+            </div>
+          </div>
+          <div class="gem-grid">
+            <div class="gem-pack"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_1/icon-cum-ngoc.png" alt=""><div class="gem-info"><span>80 Ngọc</span><div class="gprice">22000đ</div></div></div>
+            <div class="gem-pack"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_4/Cua_hang/Tien_te/tui-ngoc.png" alt=""><div class="gem-info"><span>80 Ngọc</span><div class="gprice">22000đ</div></div></div>
+            <div class="gem-pack"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_4/Cua_hang/Tien_te/ruong-ngoc-mo.png" alt=""><div class="gem-info"><span>80 Ngọc</span><div class="gprice">22000đ</div></div></div>
+            <div class="gem-pack"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_4/Cua_hang/Tien_te/thung-ngoc.png" alt=""><div class="gem-info"><span>80 Ngọc</span><div class="gprice">22000đ</div></div></div>
+          </div>
+        </div>
+
+        <div class="swap-zone">
+          <div class="wood-header"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_4/Cua_hang/Tien_te/icon-doi-vang.png" alt=""><span>Đổi Vàng</span></div>
+          <div class="swap-box">
+            <div class="swap-row">
+              <div class="swap-cell"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_1/icon-cum-vang.png" alt=""><span>x10000</span></div>
+              <img class="swap-arrow" src="../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/03-Cua-hang-Tien-te/mui-ten-doi-vang.png" alt="">
+              <div class="swap-cell"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_6/Nhan_vat/icon-da-ky-nang-tim.png" alt=""><span>x120</span></div>
+              <div class="swap-btn">Đổi</div>
+            </div>
+            <div class="swap-row">
+              <div class="swap-cell"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_1/icon-cum-vang.png" alt=""><span>x10000</span></div>
+              <img class="swap-arrow" src="../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/03-Cua-hang-Tien-te/mui-ten-doi-vang.png" alt="">
+              <div class="swap-cell"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_1/icon-cum-ngoc.png" alt=""><span>x120</span></div>
+              <div class="swap-btn">Đổi</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: GACHA -->
+    <div class="stage gacha mode-a" id="panel-gacha" hidden>
+      <img class="backdrop" src="Asset-Tach/background-gacha.png" alt="">
+      <img class="gacha-machine" src="Asset-Tach/may-quay-bong.png" alt="Máy quay Gacha mới">
+
+      <div class="panel-guar">
+        <div class="guar-title">Bảo đảm<br>nhận hiếm</div>
+        <div class="guar-sub">Sau 7 lượt</div>
+        <div class="guar-track">
+          <div class="milestone"><img class="box" src="../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/04-Cua-hang-Gacha/o-moc-bao-dam.png" alt=""><img class="chk" src="../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/01-Trang-chu/dau-tich-moc.png" alt=""></div>
+          <div class="milestone"><img class="box" src="../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/04-Cua-hang-Gacha/o-moc-bao-dam.png" alt=""><img class="chk" src="../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/01-Trang-chu/dau-tich-moc.png" alt=""></div>
+          <div class="milestone"><img class="box" src="../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/04-Cua-hang-Gacha/o-moc-bao-dam.png" alt=""><img class="chk" src="../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/01-Trang-chu/dau-tich-moc.png" alt=""></div>
+          <div class="milestone"><img class="box" src="../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/04-Cua-hang-Gacha/o-moc-bao-dam.png" alt=""></div>
+          <div class="milestone"><img class="box" src="../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/04-Cua-hang-Gacha/o-moc-bao-dam.png" alt=""></div>
+          <div class="milestone"><img class="box" src="../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/04-Cua-hang-Gacha/o-moc-bao-dam.png" alt=""></div>
+          <div class="milestone"><img class="box" src="../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/04-Cua-hang-Gacha/o-moc-bao-dam.png" alt=""></div>
+        </div>
+      </div>
+
+      <div class="panel-odds">
+        <div class="odds-hd"><span>Tỷ lệ rơi</span><div class="odds-info" title="Mở RewardOdds">!</div></div>
+        <div class="odds-rows">
+          <div class="odds-row"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_4/Cua_hang/Gacha/ruong-huyen-thoai.png" alt=""><span>Huyền thoại</span><b>2,0%</b></div>
+          <div class="odds-row"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_4/Cua_hang/Gacha/ruong-su-thi.png" alt=""><span>Sử thi</span><b>8,0%</b></div>
+          <div class="odds-row"><img src="../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/01-Trang-chu/ruong-moc-bac.png" alt=""><span>Hiếm</span><b>30,0%</b></div>
+          <div class="odds-row"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_4/Cua_hang/Gacha/ruong-thuong.png" alt=""><span>Thường</span><b>60,0%</b></div>
+        </div>
+      </div>
+
+      <div class="featured">
+        <div class="feat-ribbon">Phần thưởng nổi bật</div>
+        <div class="feat-box">
+          <div class="feat-card"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_4/Cua_hang/Gacha/kiem-sao.png" alt=""><span>Kiếm Sao</span></div>
+          <div class="feat-card dim"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_4/Cua_hang/Gacha/ao-choang-tim.png" alt=""><span>Áo Choàng<br>Du Hành</span></div>
+          <div class="feat-card dim"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_4/Cua_hang/Gacha/non-rung.png" alt=""><span>Nón Rừng Xanh</span></div>
+          <div class="feat-card dim"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_4/Cua_hang/Gacha/balo-tham-hiem.png" alt=""><span>Balo Thám Hiểm</span></div>
+        </div>
+      </div>
+
+      <div class="spin-row">
+        <div class="spin-btn">
+          <div class="spin-cost"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_1/icon-cum-ngoc.png" alt=""><span>300 Ngọc</span></div>
+          <div class="spin-lbl">Quay 1 lần</div>
+        </div>
+        <div class="spin-btn">
+          <div class="spin-cost"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_1/icon-cum-ngoc.png" alt=""><span>2.700 Ngọc</span></div>
+          <div class="spin-lbl">Quay 10 lần</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="unity-dock">
+    <div class="dock-item sel"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_2/icon-cua-hang.png" alt=""></div>
+    <div class="dock-item"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_2/icon-nang-cap.png" alt=""></div>
+    <div class="dock-item"><img src="../../../Assets/Project/Sprite/AssetHome/Dot-07-Tung-man/01-Trang-chu/icon-ngoi-nha.png" alt=""></div>
+    <div class="dock-item"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_2/icon-thap.png" alt=""></div>
+    <div class="dock-item"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_2/icon-thanh-tich.png" alt=""></div>
+  </div>
+</main>
+
+<script>
+const pCur = document.getElementById('panel-currency');
+const pGac = document.getElementById('panel-gacha');
+const tCur = document.getElementById('tab-currency');
+const tGac = document.getElementById('tab-gacha');
+const bCur = document.getElementById('btn-tab-cur');
+const bGac = document.getElementById('btn-tab-gacha');
+const bMA = document.getElementById('btn-mode-a');
+const bMB = document.getElementById('btn-mode-b');
+const b916 = document.getElementById('btn-r916');
+const b9195 = document.getElementById('btn-r9195');
+const frame = document.getElementById('frame');
+
+function setTab(which) {
+  const isGacha = which === 'gacha';
+  pCur.hidden = isGacha;
+  pGac.hidden = !isGacha;
+  tCur.setAttribute('aria-selected', !isGacha);
+  tGac.setAttribute('aria-selected', isGacha);
+  bCur.classList.toggle('active', !isGacha);
+  bGac.classList.toggle('active', isGacha);
+}
+function setMode(m) {
+  pGac.classList.toggle('mode-a', m === 'a');
+  pGac.classList.toggle('mode-b', m === 'b');
+  bMA.classList.toggle('active', m === 'a');
+  bMB.classList.toggle('active', m === 'b');
+}
+function setRatio(r) {
+  frame.classList.toggle('r9195', r === '9195');
+  b916.classList.toggle('active', r === '916');
+  b9195.classList.toggle('active', r === '9195');
+}
+tCur.onclick = bCur.onclick = () => setTab('currency');
+tGac.onclick = bGac.onclick = () => setTab('gacha');
+bMA.onclick = () => { setTab('gacha'); setMode('a'); };
+bMB.onclick = () => { setTab('gacha'); setMode('b'); };
+b916.onclick = () => setRatio('916');
+b9195.onclick = () => setRatio('9195');
+
+const q = new URLSearchParams(location.search);
+if (q.get('export')) {
+  document.querySelector('.toolbar').style.display = 'none';
+  document.querySelector('.note').style.display = 'none';
+  document.body.style.padding = '0';
+  document.body.style.margin = '0';
+  document.body.style.overflow = 'hidden';
+  document.body.style.background = '#000';
+  frame.style.width = '100vw';
+  frame.style.height = '100vh';
+  frame.style.aspectRatio = 'auto';
+  frame.style.borderRadius = '0';
+}
+if (q.get('tab') === 'gacha') setTab('gacha');
+if (q.get('mode') === 'b') setMode('b');
+if (q.get('ratio') === '9195') setRatio('9195');
+</script>
+</body>
+</html>

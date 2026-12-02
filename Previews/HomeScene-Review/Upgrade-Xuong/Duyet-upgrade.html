@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nâng cấp · Bản duyệt</title>
+<style>
+@font-face{font-family:Nunito;src:url('../../../Assets/Project/Fonts/Nunito-Black.ttf');font-weight:900}
+*{box-sizing:border-box}
+body{margin:0;background:#eadccb;color:#fff1d4;font:900 16px Nunito,system-ui,sans-serif}
+main{position:relative;margin:auto;width:min(100%,620px);aspect-ratio:768/1376;container-type:inline-size;background:#000}
+.page{position:absolute;inset:7% 0 9.45%;display:flex;flex-direction:column;overflow:hidden;background:repeating-linear-gradient(90deg,#385e59 0 8cqw,#30524d 8cqw 8.3cqw)}
+header{height:9cqw;flex:none;display:grid;place-items:center;background:#335e58;border-bottom:.48cqw solid #253d34}
+h1{margin:0;letter-spacing:.1cqw;font-size:5cqw;text-shadow:0 .38cqw #23433a}
+.tabs{height:13.5cqw;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:none;border-bottom:.62cqw solid #4c3025}
+button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55cqw;background:#8a573d;border:0;color:#fff0ce;font:inherit;font-size:3.45cqw;cursor:pointer;box-shadow:inset 0 .4cqw #b77e52;white-space:nowrap;padding:0 .45cqw}
+button img{width:6.5cqw;height:6.5cqw;object-fit:contain}
+button+button{border-left:.55cqw solid #4c3025}
+button[aria-selected=true]{background:#ffce63;color:#4c3025;box-shadow:inset 0 .46cqw #ffe6a6,inset 0 -.58cqw #d98d36}
+button:focus-visible{outline:.45cqw solid #276351;outline-offset:-.65cqw}
+.secondary{height:8.5cqw;grid-template-columns:repeat(2,1fr)}
+.secondary button{background:#765243;font-size:3.45cqw;flex-direction:row;gap:1.2cqw}
+.secondary button img{width:4.8cqw;height:4.8cqw}
+.secondary button[aria-selected=true]{background:#f1cc87}
+.panel{position:relative;flex:1;min-height:0;margin:0 3.25cqw}
+.panel img{display:block;width:100%;height:100%;object-fit:contain}
+#pets{margin:0;display:flex;flex-direction:column}
+#pets .panel{margin:0 3.25cqw}
+[hidden]{display:none!important}
+.export main{width:100vw}
+</style>
+<main>
+<section class="page" aria-labelledby="title">
+<header><h1 id="title">Nâng cấp</h1></header>
+<div class="tabs" role="tablist" aria-label="Mục nâng cấp" id="main-tabs"></div>
+<div class="panel" role="tabpanel" id="character-panel" aria-labelledby="character" hidden><img src="character-art.png" alt="Nhân vật, chỉ số và nâng cấp"></div>
+<div class="panel" role="tabpanel" id="costume-panel" aria-labelledby="costume" hidden><img src="costume-art.png" alt="Thử đồ Vịt Hoàng Gia và nâng cấp trang phục"></div>
+<div class="panel" role="tabpanel" id="pets" aria-labelledby="pet" hidden>
+  <div class="tabs secondary" role="tablist" aria-label="Thú cưng" id="pet-tabs"></div>
+  <div class="panel" role="tabpanel" id="pet-buy-panel" aria-labelledby="pet-buy" hidden><img src="pet-buy-art.png" alt="Lưới thú cưng và chi tiết Hồ Ly Lửa"></div>
+  <div class="panel" role="tabpanel" id="pet-garden-panel" aria-labelledby="pet-garden" hidden><img src="pet-garden-art.png" alt="Vườn thú, đội hình và thú dự bị"></div>
+</div>
+<div class="panel" role="tabpanel" id="skill-stone-panel" aria-labelledby="skill-stone" hidden><img src="skill-stone-art.png" alt="Bộ chọn năm hệ, đá Mộc và danh sách kỹ năng"></div>
+</section>
+</main>
+<script>
+const sprites = "../../../Assets/Project/Sprite/AssetHome";
+function bindTabs(listId, entries) {
+  const list = document.getElementById(listId);
+  const tabs = entries.map(([id, label, panel, asset]) => {
+    const tab = document.createElement("button");
+    tab.id = id;
+    tab.type = "button";
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", panel);
+    if (asset) {
+      const icon = document.createElement("img");
+      icon.src = `${sprites}/${asset}`;
+      icon.alt = "";
+      tab.append(icon);
+    }
+    tab.append(label);
+    list.append(tab);
+    return tab;
+  });
+  function select(id) {
+    const chosen = tabs.find(tab => tab.id === id) || tabs[0];
+    for (const tab of tabs) {
+      const selected = tab === chosen;
+      tab.setAttribute("aria-selected", selected);
+      tab.tabIndex = selected ? 0 : -1;
+      document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+    }
+  }
+  tabs.forEach((tab,index) => {
+    tab.addEventListener("click", () => select(tab.id));
+    tab.addEventListener("keydown", event => {
+      const direction = {ArrowLeft:-1,ArrowRight:1}[event.key];
+      if (direction === undefined && !["Home","End"].includes(event.key)) return;
+      event.preventDefault();
+      const target = tabs[event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (index + direction + tabs.length) % tabs.length];
+      select(target.id);
+      target.focus();
+    });
+  });
+  return select;
+}
+const mainTabs = bindTabs("main-tabs", [
+  ["character","Nhân vật","character-panel","Dot_1/avatar-capy-khan-do.png"],
+  ["costume","Trang phục","costume-panel","Dot_3/Trang_phục/icon-bo-trang-phuc.png"],
+  ["pet","Thú cưng","pets","Dot-07-Tung-man/05-Nang-cap-Nhan-vat/icon-chan-pet-nau.png"],
+  ["skill-stone","Đá kỹ năng","skill-stone-panel","Dot_6/Nhan_vat/icon-da-ky-nang-tim.png"]
+]);
+const petTabs = bindTabs("pet-tabs", [
+  ["pet-buy","Mua Pet","pet-buy-panel","Dot_2/icon-cua-hang.png"],
+  ["pet-garden","Vườn Pet","pet-garden-panel","Dot_5/Da_ky_nang/Icon/da-moc.png"]
+]);
+const params = new URLSearchParams(location.search);
+const page = params.get("tab");
+const isPet = page === "pet-buy" || page === "pet-garden";
+document.body.classList.toggle("export", params.has("export"));
+petTabs(isPet ? page : "pet-buy");
+mainTabs(isPet ? "pet" : page);
+</script>
+</html>

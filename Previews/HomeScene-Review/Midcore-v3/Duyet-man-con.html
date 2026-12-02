@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeScene · Bản duyệt màn con</title>
+<style>
+@font-face { font-family: Nunito; src: url('../../../Assets/Project/Fonts/Nunito-Black.ttf') format('truetype'); font-weight: 900 }
+:root { --sprites: url('../../../Assets/Project/Sprite/AssetHome/Dot_2/nen-tab-dang-chon.png'); --wood: #543325 }
+* { box-sizing: border-box }
+body { margin: 0; background: #ede4d3; color: #41291d; font: 900 16px Nunito, system-ui, sans-serif }
+main { width: min(100% - 2rem, 760px); margin: 24px auto }
+h1 { font-size: clamp(21px,4vw,34px); margin: 0 0 8px }
+label { display: inline-block; margin-right: 8px }
+select { background: #fff8e8; border: 1px solid #94745e; border-radius: 7px; font: inherit; padding: 6px 9px; color: inherit }
+.screen { position: relative; isolation: isolate; container-type: inline-size; aspect-ratio: 768/1376; overflow: hidden; margin-top: 12px; border-radius: 14px; background: var(--stage, #503b28); color: #fff2d7 }
+.canvas { position: absolute; inset: calc(var(--body-top) + var(--vista-height)) 0 9.3%; margin: 0; overflow: hidden; background: var(--stage) }
+.vista { position: absolute; inset: var(--body-top) 0 auto; height: var(--vista-height); overflow: hidden }
+.canvas img, .vista img { position: absolute; display: block; left: 0; width: 100%; max-width: none }
+.top { position: absolute; inset: 0 0 auto; height: var(--body-top); display: flex; flex-direction: column; background: linear-gradient(180deg,#211810,var(--stage)); border-bottom: .45cqw solid #bb8b54; z-index: 1 }
+.hud { display: grid; grid-template-columns: 10.5% repeat(3,1fr); align-items: center; gap: 1.6cqw; height: 12cqw; padding: .8cqw 2.8cqw; flex: none }
+.avatar { position: relative; height: 100%; background: #f0cc91; border: .55cqw solid #a96f43; border-radius: 50%; padding: .35cqw; box-shadow: 0 .35cqw #42251a }
+.avatar img { display: block; width: 100%; height: 100%; object-fit: contain }
+.wallet { height: 6.55cqw; padding: 0 1cqw 0 .25cqw; display: flex; align-items: center; gap: .65cqw; background: url('../../../Assets/Project/Sprite/AssetHome/Dot_1/nen-o-tai-nguyen.png') center / 100% 100%; text-shadow: 0 .32cqw #43281c; font-size: 3.05cqw; white-space: nowrap }
+.wallet img { width: 5.9cqw; height: 6cqw; object-fit: contain }
+.wallet span:last-child { display: grid; place-items: center; margin-left: auto; background: linear-gradient(#91c542,#4d8a24); border: .26cqw solid #34501a; border-radius: .8cqw; width: 3.9cqw; height: 3.9cqw; color: #fffae7; line-height: 1; font-size: 3.45cqw }
+.heading { display: flex; align-items: baseline; gap: 1.4cqw; height: 6.7cqw; padding: 0 3.8cqw; white-space: nowrap; text-shadow: 0 .35cqw #3c251a }
+.parent { color: #f2cd92; font-size: 2.65cqw }
+.heading strong { font-size: 4.5cqw; line-height: 1.22 }
+.local { display: flex; gap: .85cqw; margin: 0 3.1cqw .75cqw; flex: 1; min-height: 0 }
+.local:empty { display: none }
+.local button { flex: 1; min-width: 0; font: inherit; font-size: 2.62cqw; color: #ffefd1; white-space: nowrap; text-align: center; padding: 0 .5cqw; background: #785038; border: .3cqw solid #3e281c; box-shadow: inset 0 .28cqw #a97952; border-radius: 1.2cqw 1.2cqw .55cqw .55cqw; cursor: pointer }
+.local button[aria-current="page"] { color: #442719; background: linear-gradient(#ffe388,#f8b529); border-color: #a96320; box-shadow: inset 0 .3cqw #ffedaa }
+.local.secondary { flex: 0 0 4.15cqw; margin-bottom: .8cqw; margin-inline: 17cqw }
+.local.secondary button { font-size: 2.35cqw }
+.dock { position: absolute; inset: auto 0 0; display: grid; grid-template-columns: repeat(5,1fr); align-items: stretch; gap: .45cqw; height: 9.45%; padding: .7cqw 1.4cqw .55cqw; background: #6f452e url('../../../Assets/Project/Sprite/AssetHome/Dot_2/nen-dock-go.png') center / 103% 121%; border-top: .65cqw solid #432719; z-index: 2 }
+.dock button { min-width: 0; border: 0; border-radius: 1.6cqw; padding: 0; background: none; color: #fff1d0; text-shadow: 0 .31cqw #3b2318; display: grid; grid-template-rows: 1fr 3.2cqw; justify-items: center; align-items: center; cursor: pointer; font: inherit; font-size: 2.44cqw; white-space: nowrap }
+.dock button img { max-height: 11cqw; max-width: 14cqw; object-fit: contain }
+.dock button[aria-current="page"] { background: var(--sprites) center / 103% 112%; color: #482b1b; text-shadow: none }
+button:focus-visible { outline: .45cqw solid #fff4c4; outline-offset: -.58cqw }
+.export main { width: 100vw; margin: 0 }
+.export main > :not(.screen) { display: none }
+.export .screen { margin: 0; border-radius: 0 }
+.home .top { display: none }
+.home .canvas { top: 0 }
+</style>
+</head>
+<body>
+<main>
+<h1>HomeScene · Duyệt các màn con</h1>
+<label for="scene">Màn hình</label><select id="scene"></select>
+<div id="screen" class="screen">
+  <div class="vista" aria-hidden="true"><img id="vista" alt=""></div>
+  <div class="canvas"><img id="art" alt=""></div>
+  <div class="top">
+    <div class="hud" aria-label="Tài nguyên">
+      <div class="avatar"><img alt="Capybara" src="../../../Assets/Project/Sprite/AssetHome/Dot_1/avatar-capy-khan-do.png"></div>
+    </div>
+    <div class="heading"><span class="parent" id="parent"></span><strong id="title"></strong></div>
+    <nav id="primary" class="local" aria-label="Màn con"></nav>
+    <nav id="secondary" class="local secondary" aria-label="Thú cưng"></nav>
+  </div>
+  <nav class="dock" id="dock" aria-label="Mục chính"></nav>
+</div>
+</main>
+<script>
+const sprites = "../../../Assets/Project/Sprite/AssetHome";
+const groups = {
+  shop: ["Cửa hàng", "icon-cua-hang", "shop-currency"],
+  upgrade: ["Nâng cấp", "icon-nang-cap", "upgrade-character"],
+  home: ["Trang chủ", "icon-trang-chu", "start-main"],
+  dungeon: ["Phó bản", "icon-thap", "dungeon-tower"],
+  achievement: ["Thành tích", "icon-thanh-tich", "achievement-missions"],
+};
+const pages = {
+  "shop-currency": { name: "Tiền tệ", group: "shop", color: "#69442e", range: [19.15, 89.2], funds: ["12.480", "3.260", "120/120"] },
+  "shop-gacha": { name: "Gacha", group: "shop", color: "#244b4d", range: [20.1, 88.6], funds: ["12.540", "680", "30/30"] },
+  "upgrade-character": { name: "Nhân vật", group: "upgrade", color: "#514630", range: [35, 88.1], vista: [13.2, 26.1], funds: ["286.400", "3.260", "120/120"] },
+  "upgrade-costume": { name: "Trang phục", group: "upgrade", color: "#60416a", range: [12.9, 89.1], funds: ["12.430", "280", "120/120"] },
+  "upgrade-pet-buy": { name: "Mua thú cưng", group: "upgrade", pet: true, color: "#68442f", range: [31.65, 88.9], vista: [19.3, 25.25], funds: ["128.560", "4.320", "120/120"] },
+  "upgrade-pet-garden": { name: "Vườn thú cưng", group: "upgrade", pet: true, color: "#405b3d", range: [12.1, 89.0], funds: ["12.840", "2.360", "120/120"] },
+  "upgrade-skill-stone": { name: "Đá kỹ năng", group: "upgrade", color: "#284c47", range: [21.45, 89], funds: ["12.480", "1.250", "120/120"] },
+  "dungeon-tower": { name: "Tháp ngũ hành", group: "dungeon", color: "#3c5060", range: [29.7, 89], vista: [12.9, 24.2], funds: ["12.340", "2.560", "120/120"] },
+  "dungeon-arena": { name: "Đấu trường", group: "dungeon", color: "#654238", range: [26.4, 88.4], vista: [14.7, 19.7], funds: ["125.400", "3.270", "120/120"] },
+  "achievement-missions": { name: "Nhiệm vụ", group: "achievement", color: "#62482e", range: [37, 89.9], vista: [8, 22], funds: ["12.480", "860", "120/120"] },
+  "achievement-ranking": { name: "Xếp hạng khu vực", group: "achievement", color: "#344e61", range: [24.1, 89.8], vista: [13.8, 18.9], funds: ["316.200", "2.460", "120/120"] },
+  "start-main": { name: "Trang chủ", group: "home", range: [0, 90.4] },
+};
+const tabs = {
+  shop: [["Tiền tệ", "shop-currency"], ["Gacha", "shop-gacha"], ["Trang phục ↗", "upgrade-costume"]],
+  upgrade: [["Nhân vật", "upgrade-character"], ["Trang phục", "upgrade-costume"], ["Thú cưng", "upgrade-pet-buy"], ["Đá kỹ năng", "upgrade-skill-stone"]],
+  dungeon: [["Tháp", "dungeon-tower"], ["Đấu trường", "dungeon-arena"]],
+  achievement: [["Nhiệm vụ", "achievement-missions"], ["Xếp hạng", "achievement-ranking"]],
+};
+const petTabs = [["Mua thú cưng", "upgrade-pet-buy"], ["Vườn thú cưng", "upgrade-pet-garden"]];
+const select = document.querySelector("#scene");
+const screen = document.querySelector("#screen");
+const art = document.querySelector("#art");
+const vista = document.querySelector("#vista");
+const primary = document.querySelector("#primary");
+const secondary = document.querySelector("#secondary");
+const dock = document.querySelector("#dock");
+const wallets = ["icon-vang", "icon-ngoc", "icon-the-luc"].map((name, index) => {
+  const wallet = document.createElement("div");
+  wallet.className = "wallet";
+  const image = document.createElement("img");
+  image.src = `${sprites}/Dot_1/${name}.png`;
+  image.alt = ["Vàng", "Ngọc", "Thể lực"][index];
+  const value = document.createElement("span");
+  const plus = document.createElement("span");
+  plus.textContent = "+";
+  plus.setAttribute("aria-hidden", "true");
+  wallet.append(image, value, plus);
+  document.querySelector(".hud").append(wallet);
+  return value;
+});
+
+function tab(label, destination, active, icon) {
+  const button = document.createElement("button");
+  button.type = "button";
+  if (active) button.setAttribute("aria-current", "page");
+  if (icon) {
+    const image = document.createElement("img");
+    image.src = `${sprites}/Dot_2/${icon}.png`;
+    image.alt = "";
+    button.append(image);
+  }
+  const text = document.createElement("span");
+  text.textContent = label;
+  button.append(text);
+  button.addEventListener("click", () => show(destination));
+  return button;
+}
+
+function displayCrop(image, source, [top, bottom]) {
+  const crop = bottom - top;
+  image.src = source;
+  image.style.height = `${10000 / crop}%`;
+  image.style.top = `${-100 * top / crop}%`;
+}
+
+function show(key) {
+  const page = pages[key];
+  const isHome = page.group === "home";
+  screen.classList.toggle("home", isHome);
+  screen.style.setProperty("--stage", page.color || "#416738");
+  screen.style.setProperty("--body-top", page.pet ? "16.9%" : "14.15%");
+  const source = isHome ? "../HomeScene/start-main.png" : `${key}.png`;
+  screen.style.setProperty("--vista-height", page.vista ? `${page.vista[1] - page.vista[0]}%` : "0%");
+  if (page.vista) displayCrop(vista, source, page.vista);
+  displayCrop(art, source, page.range);
+  art.alt = page.name;
+  document.querySelector("#parent").textContent = `${groups[page.group][0]} /`;
+  document.querySelector("#title").textContent = page.name;
+  wallets.forEach((value, index) => { value.textContent = page.funds?.[index] || ""; });
+  primary.replaceChildren(...(tabs[page.group] || []).map(([label, id]) => tab(label, id, key === id || (page.pet && id === "upgrade-pet-buy"))));
+  secondary.replaceChildren(...(page.pet ? petTabs : []).map(([label, id]) => tab(label, id, key === id)));
+  dock.replaceChildren(...Object.entries(groups).map(([group, [label, icon, id]]) => tab(label, id, page.group === group, icon)));
+  select.value = key;
+}
+
+Object.entries(pages).forEach(([key, page]) => select.add(new Option(`${groups[page.group][0]} · ${page.name}`, key)));
+select.addEventListener("change", () => show(select.value));
+const params = new URLSearchParams(location.search);
+document.body.classList.toggle("export", params.has("export"));
+const requested = params.get("scene");
+show(Object.hasOwn(pages, requested) ? requested : "shop-currency");
+</script>
+</body>
+</html>

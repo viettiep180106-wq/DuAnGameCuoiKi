@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phó bản · Bản duyệt</title>
+<style>
+@font-face{font-family:Nunito;src:url('../../../Assets/Project/Fonts/Nunito-Black.ttf');font-weight:900}
+*{box-sizing:border-box}
+body{margin:0;background:#eadccb;color:#fff1d4;font:900 16px Nunito,system-ui,sans-serif}
+main{position:relative;margin:auto;width:min(100%,620px);aspect-ratio:768/1376;container-type:inline-size;background:#000}
+.dungeon{position:absolute;inset:7% 0 9.45%;display:flex;flex-direction:column;overflow:hidden;background:#3d5760}
+header{height:9cqw;display:grid;place-items:center;background:#335e58;border-bottom:.48cqw solid #253d34}
+h1{margin:0;letter-spacing:.1cqw;font-size:5cqw;text-shadow:0 .38cqw #23433a}
+.tabs{height:9.8cqw;display:grid;grid-template-columns:1fr 1fr;flex:none;border-bottom:.58cqw solid #4c3025}
+button{display:flex;align-items:center;justify-content:center;gap:1.5cqw;background:#8a573d;border:0;color:#fff0ce;font:inherit;font-size:3.75cqw;cursor:pointer;box-shadow:inset 0 .4cqw #b77e52}
+button img{width:5.9cqw;height:5.9cqw;object-fit:contain}
+button+button{border-left:.55cqw solid #4c3025}
+button[aria-selected=true]{background:#ffce63;color:#4c3025;box-shadow:inset 0 .46cqw #ffe6a6,inset 0 -.58cqw #d98d36}
+button:focus-visible{outline:.45cqw solid #276351;outline-offset:-.65cqw}
+.art{position:relative;flex:1;min-height:0}
+.art img{display:block;width:100%;height:100%;object-fit:contain}
+.export main{width:100vw}
+</style>
+<main>
+  <section class="dungeon" aria-labelledby="dungeon-title">
+    <header><h1 id="dungeon-title">Phó bản</h1></header>
+    <div class="tabs" role="tablist" aria-label="Mục Phó bản">
+      <button role="tab" type="button" id="tower" aria-controls="tower-panel"><img alt="" src="../../../Assets/Project/Sprite/AssetHome/Dot_2/icon-thap.png">Tháp Ngũ Hành</button>
+      <button role="tab" type="button" id="arena" aria-controls="arena-panel"><img alt="" src="../../../Assets/Project/Sprite/AssetHome/Dot_2/icon-thanh-tich.png">Đấu trường</button>
+    </div>
+    <div class="art" role="tabpanel" id="tower-panel" aria-labelledby="tower">
+      <img alt="Năm tháp nguyên tố, Cổ Thụ Tinh, tầng 35 và rương thưởng" src="tower-art.png">
+    </div>
+    <div class="art" role="tabpanel" id="arena-panel" aria-labelledby="arena" hidden>
+      <img alt="Hạng đấu trường, ba đối thủ và Boss Thế Giới" src="arena-art.png">
+    </div>
+  </section>
+</main>
+<script>
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function selectTab(id) {
+  for (const tab of tabs) {
+    const selected = tab.id === id;
+    tab.setAttribute("aria-selected", selected);
+    tab.tabIndex = selected ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+  }
+}
+tabs.forEach((tab, index) => {
+  tab.addEventListener("click", () => selectTab(tab.id));
+  tab.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const target = tabs[event.key === "Home" ? 0 : event.key === "End" ? 1 : 1 - index];
+    selectTab(target.id);
+    target.focus();
+  });
+});
+const params = new URLSearchParams(location.search);
+document.body.classList.toggle("export", params.has("export"));
+selectTab(params.get("tab") === "arena" ? "arena" : "tower");
+</script>
+</html>

@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nâng cấp · Duyệt nền từng màn</title>
+<style>
+@font-face{font-family:Nunito;src:url('../../../../Assets/Project/Fonts/Nunito-Black.ttf');font-weight:900}
+*{box-sizing:border-box}
+body{margin:0;background:#eadccb;color:#fff1d4;font:900 16px Nunito,system-ui,sans-serif}
+main{position:relative;margin:auto;width:min(100%,620px);aspect-ratio:768/1376;container-type:inline-size;background:#000}
+.page{position:absolute;inset:7% 0 9.45%;display:flex;flex-direction:column;overflow:hidden;background:repeating-linear-gradient(90deg,#385e59 0 8cqw,#30524d 8cqw 8.3cqw)}
+header{height:9cqw;flex:none;display:grid;place-items:center;background:#335e58;border-bottom:.48cqw solid #253d34}
+h1{margin:0;letter-spacing:.1cqw;font-size:5cqw;text-shadow:0 .38cqw #23433a}
+.tabs{height:13.5cqw;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));flex:none;border-bottom:.62cqw solid #4c3025}
+button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.55cqw;background:#8a573d;border:0;color:#fff0ce;font:inherit;font-size:3.45cqw;cursor:pointer;box-shadow:inset 0 .4cqw #b77e52;white-space:nowrap;padding:0 .45cqw}
+button img{width:6.5cqw;height:6.5cqw;object-fit:contain}
+button+button{border-left:.55cqw solid #4c3025}
+button[aria-selected=true]{background:#ffce63;color:#4c3025;box-shadow:inset 0 .46cqw #ffe6a6,inset 0 -.58cqw #d98d36}
+button:focus-visible{outline:.45cqw solid #276351;outline-offset:-.65cqw}
+.secondary{height:8.5cqw;grid-template-columns:repeat(2,1fr)}
+.secondary button{background:#765243;font-size:3.45cqw;flex-direction:row;gap:1.2cqw}
+.secondary button img{width:4.8cqw;height:4.8cqw}
+.secondary button[aria-selected=true]{background:#f1cc87}
+.panel{position:relative;flex:1;min-height:0;margin:0 3.25cqw}
+.panel img{display:block;width:100%;height:100%;object-fit:contain}
+#pets{margin:0;display:flex;flex-direction:column}
+#pets .panel{margin:0 3.25cqw}
+[hidden]{display:none!important}
+.export main{width:100vw}
+.panel[data-art],#pets .panel[data-art]{margin:0;overflow:hidden;background:#87735d var(--backdrop) center/cover no-repeat}
+.panel[data-art] img{position:absolute;left:0;top:-35.03cqw;width:100%;height:179.1667cqw;object-fit:fill;pointer-events:none}
+#pets .panel[data-art] img{top:-43.53cqw}
+.no-cards .panel[data-art] img{visibility:hidden}
+.controls{width:min(100%,620px);margin:10px auto;padding:0 12px;color:#382a24}
+.export .controls{display:none}
+</style>
+<div class="controls"><label><input id="show-cards" type="checkbox" checked> Hiện thẻ minh họa</label></div>
+<main>
+<section class="page" aria-labelledby="title">
+<header><h1 id="title">Nâng cấp</h1></header>
+<div class="tabs" role="tablist" aria-label="Mục nâng cấp" id="main-tabs"></div>
+<div class="panel" role="tabpanel" id="character-panel" aria-labelledby="character" hidden><span data-source="character" data-alt="Nhân vật, chỉ số và nâng cấp" hidden></span></div>
+<div class="panel" role="tabpanel" id="costume-panel" aria-labelledby="costume" hidden><span data-source="costume" data-alt="Thử đồ Vịt Hoàng Gia và nâng cấp trang phục" hidden></span></div>
+<div class="panel" role="tabpanel" id="pets" aria-labelledby="pet" hidden>
+  <div class="tabs secondary" role="tablist" aria-label="Thú cưng" id="pet-tabs"></div>
+  <div class="panel" role="tabpanel" id="pet-buy-panel" aria-labelledby="pet-buy" hidden><span data-source="pet-buy" data-alt="Lưới thú cưng và chi tiết Hồ Ly Lửa" hidden></span></div>
+  <div class="panel" role="tabpanel" id="pet-garden-panel" aria-labelledby="pet-garden" hidden><span data-source="pet-garden" data-alt="Vườn thú, đội hình và thú dự bị" hidden></span></div>
+</div>
+<div class="panel" role="tabpanel" id="skill-stone-panel" aria-labelledby="skill-stone" hidden><span data-source="skill-stone" data-alt="Bộ chọn năm hệ, đá Mộc và danh sách kỹ năng" hidden></span></div>
+</section>
+</main>
+<script>
+// Existing foreground art is revealed in its original position over each background.
+const foreground = {
+  character: [
+    [177,246,367,468,13],
+    [20,483,366,571,12],
+    "33,314 48,299 99,304 120,319 139,306 165,313 177,336 177,357 164,366 177,379 170,403 163,415 171,435 161,452 173,476 18,476 24,459 25,437 13,424 13,405 12,381 27,364 34,348 25,335"
+  ],
+  costume: [
+    [135,378,248,399,6],
+    [47,396,337,449,12],
+    [48,449,337,579,12],
+    "90,273 104,260 121,271 132,260 137,238 151,230 150,212 168,205 180,214 191,200 204,204 210,217 225,229 239,230 244,246 236,263 244,284 246,322 272,330 277,353 264,376 126,381 112,370 110,344 126,330 137,325 129,303 116,300 106,315 92,310 89,296",
+    "266,280 276,272 290,280 295,297 284,313 266,311 260,301"
+  ],
+  "pet-buy": [[36,289,350,588,19]],
+  "pet-garden": [
+    [75,228,154,316,12],
+    [155,233,232,316,12],
+    [234,233,312,316,12],
+    [34,334,354,438,26],
+    [36,438,347,597,16]
+  ],
+  "skill-stone": [
+    [47,255,342,308,12],
+    "128,367 132,351 143,335 158,315 192,308 221,314 240,335 246,365 262,379 269,398 264,414 118,414 117,393",
+    [38,431,346,585,12]
+  ]
+};
+for (const source of document.querySelectorAll("[data-source]")) {
+  const {source: name, alt} = source.dataset;
+  const panel = source.parentElement;
+  panel.dataset.art = name;
+  panel.style.setProperty("--backdrop", `url('${name}-background.png')`);
+  panel.replaceChildren(...foreground[name].map((shape,index) => {
+    const img = document.createElement("img");
+    img.src = `../Man-hinh/${name}.png`;
+    img.alt = index ? "" : alt;
+    if (typeof shape === "string") {
+      const points = shape.split(" ").map(point => {
+        const [x,y] = point.split(",").map(Number);
+        return `${100*x/384}% ${100*y/688}%`;
+      });
+      img.style.clipPath = `polygon(${points.join(",")})`;
+    } else {
+      const [left,top,right,bottom,radius] = shape;
+      img.style.clipPath = `inset(${100*top/688}% ${100*(384-right)/384}% ${100*(688-bottom)/688}% ${100*left/384}% round ${100*radius/384}cqw)`;
+    }
+    return img;
+  }));
+}
+const sprites = "../../../../Assets/Project/Sprite/AssetHome";
+function bindTabs(listId, entries) {
+  const list = document.getElementById(listId);
+  const tabs = entries.map(([id, label, panel, asset]) => {
+    const tab = document.createElement("button");
+    tab.id = id;
+    tab.type = "button";
+    tab.setAttribute("role", "tab");
+    tab.setAttribute("aria-controls", panel);
+    if (asset) {
+      const icon = document.createElement("img");
+      icon.src = `${sprites}/${asset}`;
+      icon.alt = "";
+      tab.append(icon);
+    }
+    tab.append(label);
+    list.append(tab);
+    return tab;
+  });
+  function select(id) {
+    const chosen = tabs.find(tab => tab.id === id) || tabs[0];
+    for (const tab of tabs) {
+      const selected = tab === chosen;
+      tab.setAttribute("aria-selected", selected);
+      tab.tabIndex = selected ? 0 : -1;
+      document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+    }
+  }
+  tabs.forEach((tab,index) => {
+    tab.addEventListener("click", () => select(tab.id));
+    tab.addEventListener("keydown", event => {
+      const direction = {ArrowLeft:-1,ArrowRight:1}[event.key];
+      if (direction === undefined && !["Home","End"].includes(event.key)) return;
+      event.preventDefault();
+      const target = tabs[event.key === "Home" ? 0 : event.key === "End" ? tabs.length - 1 : (index + direction + tabs.length) % tabs.length];
+      select(target.id);
+      target.focus();
+    });
+  });
+  return select;
+}
+const mainTabs = bindTabs("main-tabs", [
+  ["character","Nhân vật","character-panel","Dot_1/avatar-capy-khan-do.png"],
+  ["costume","Trang phục","costume-panel","Dot_3/Trang_phục/icon-bo-trang-phuc.png"],
+  ["pet","Thú cưng","pets","Dot-07-Tung-man/05-Nang-cap-Nhan-vat/icon-chan-pet-nau.png"],
+  ["skill-stone","Đá kỹ năng","skill-stone-panel","Dot_6/Nhan_vat/icon-da-ky-nang-tim.png"]
+]);
+const petTabs = bindTabs("pet-tabs", [
+  ["pet-buy","Mua Pet","pet-buy-panel","Dot_2/icon-cua-hang.png"],
+  ["pet-garden","Vườn Pet","pet-garden-panel","Dot_5/Da_ky_nang/Icon/da-moc.png"]
+]);
+const params = new URLSearchParams(location.search);
+const cardToggle = document.getElementById("show-cards");
+function showCards() { document.body.classList.toggle("no-cards", !cardToggle.checked); }
+cardToggle.checked = !params.has("blank");
+cardToggle.addEventListener("change",showCards);
+showCards();
+const page = params.get("tab");
+const isPet = page === "pet-buy" || page === "pet-garden";
+document.body.classList.toggle("export", params.has("export"));
+petTabs(isPet ? page : "pet-buy");
+mainTabs(isPet ? "pet" : page);
+</script>
+</html>

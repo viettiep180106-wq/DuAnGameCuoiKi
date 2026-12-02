@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HomeScene · Cửa hàng</title>
+<style>
+@font-face{font-family:Nunito;src:url('../../../Assets/Project/Fonts/Nunito-Black.ttf');font-weight:900}
+*{box-sizing:border-box}
+body{margin:0;background:#ede4d3;color:#fff1d0;font:900 16px Nunito,system-ui,sans-serif}
+main{width:min(100%,650px);margin:auto;aspect-ratio:768/1376;position:relative;container-type:inline-size;overflow:hidden;background:linear-gradient(#382319,#64412a 22%,#45291c)}
+.hud{height:7%;display:grid;grid-template-columns:10% repeat(3,1fr);align-items:center;gap:2.3cqw;padding:0 3.6cqw}
+.avatar{width:100%;height:9cqw;object-fit:contain;border:.45cqw solid #a96f43;border-radius:50%;background:#f5d69c}
+.wallet{display:flex;align-items:center;gap:1cqw;height:6.7cqw;padding:0 1cqw;background:linear-gradient(#a36a43,#78472f);border:.42cqw solid #372016;border-radius:3cqw;font-size:3.1cqw;text-shadow:0 .28cqw #392016}
+.wallet img{width:5.8cqw;height:6cqw;object-fit:contain}
+.shop{position:absolute;inset:7% 2.3% 10%;display:flex;flex-direction:column;overflow:hidden;border:.8cqw solid #3c2317;border-radius:3cqw;background:#895536;box-shadow:0 0 0 .35cqw #ad7951,0 1cqw 2cqw #2d1b13}
+.shop header{height:9cqw;flex:none;display:flex;gap:1.55cqw;align-items:center;justify-content:center;background:linear-gradient(#9a6744,#75472e);box-shadow:inset 0 .4cqw #c38956}
+.shop header img{width:7cqw;height:7cqw;object-fit:contain}
+h1{font-size:4.65cqw;margin:0;text-shadow:0 .4cqw #46271a}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);flex:none;height:7.2cqw;background:#56341f;border-top:.45cqw solid #4b2c1b}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:1.35cqw;cursor:pointer;font:inherit;font-size:3.25cqw;color:#fff1d0;background:linear-gradient(#98603c,#75472d);border:0;border-bottom:.48cqw solid #43271a;box-shadow:inset 0 .33cqw #b17a50}
+.tabs button+button{border-left:.48cqw solid #43271a}
+.tabs button[aria-selected=true]{background:linear-gradient(#ffe69b,#ffc154);color:#4a2a18;box-shadow:inset 0 .4cqw #fff0b7;border-bottom-color:#ffc154}
+.tabs button:focus-visible{outline:.4cqw solid #fff1bc;outline-offset:-.75cqw}
+.tabs img{width:4.8cqw;height:4.8cqw;object-fit:contain}
+.content{position:relative;flex:1;overflow:hidden;border:.52cqw solid #d9a467;border-top:0;background:#8a5837}
+.content img{position:absolute;left:0;width:100%;height:calc(10000% / var(--span));top:calc(-100% * var(--start) / var(--span))}
+.dock{position:absolute;inset:auto 0 0;height:9.45%;display:grid;grid-template-columns:repeat(5,1fr);padding:.65cqw 1.4cqw;background:#72462c url('../../../Assets/Project/Sprite/AssetHome/Dot_2/nen-dock-go.png') center/103% 121%;border-top:.65cqw solid #432719}
+.destination{display:grid;grid-template-rows:1fr 3.5cqw;justify-items:center;align-items:center;font-size:2.5cqw;text-shadow:0 .3cqw #432719}
+.destination img{height:11cqw;max-width:14cqw;object-fit:contain}
+.destination[aria-current=page]{color:#482b1b;text-shadow:none;background:url('../../../Assets/Project/Sprite/AssetHome/Dot_2/nen-tab-dang-chon.png') center/103% 112%}
+.export main{width:100vw}
+.art-v2 .shop header{background:#945538 url('Shop-Art-v2/shop-currency-gen.png') 50% 6.38%/104.86% 1485%;box-shadow:none}
+.art-v2 .shop header img,.art-v2 h1{opacity:0}
+.art-v2 .content img{width:calc(10000% / (100 - 2 * var(--side)));left:calc(-100% * var(--side) / (100 - 2 * var(--side)))}
+.black-bands main{background:#000}
+.black-bands .hud,.black-bands .dock{visibility:hidden}
+.black-bands .shop{box-shadow:none}
+.shared-stall{display:none}
+.art-v3 .shared-stall{display:block;position:absolute;inset:16.2cqw 0 0;background:repeating-linear-gradient(0deg,#a46340 0 7.7cqw,#8b5034 7.7cqw 8.1cqw,#bf7b50 8.1cqw 8.4cqw);box-shadow:inset 1.7cqw 0 #75432c,inset -1.7cqw 0 #75432c}
+.shared-stall::before{content:"";position:absolute;inset:0 0 auto;height:6.3cqw;background:url('Shop-Art-v2/shop-currency-gen.png') center 19.45%/105% 2140% no-repeat}
+.art-v3 .content{margin:6.3cqw 2.1cqw 1.4cqw;background:transparent;border:0}
+.art-v3 .content img{width:calc(10000% / (100 - 2 * var(--side)));left:calc(-100% * var(--side) / (100 - 2 * var(--side)))}
+.shop-page .shop{inset:7% 0 9.45%;border:0;border-radius:0;box-shadow:none;background:#945538}
+.shop-page .shop header{background:#945538 url('../../../Assets/Project/Sprite/AssetHome/Dot_2/nen-dock-go.png') center/108% 147%}
+.shop-page .shop header img,.shop-page h1{opacity:1}
+.shop-page .shared-stall{box-shadow:none}
+.shop-page .content{margin-inline:3.25cqw}
+</style>
+<main>
+  <div class="hud" aria-label="Tài nguyên">
+    <img class="avatar" alt="Capybara" src="../../../Assets/Project/Sprite/AssetHome/Dot_1/avatar-capy-khan-do.png">
+  </div>
+  <section class="shop" aria-labelledby="title">
+    <header><img alt="" src="../../../Assets/Project/Sprite/AssetHome/Dot_2/icon-cua-hang.png"><h1 id="title">Cửa hàng</h1></header>
+    <div class="tabs" role="tablist" aria-label="Mục trong Cửa hàng">
+      <button type="button" role="tab" id="currency" aria-controls="currency-panel"><img alt="" src="../../../Assets/Project/Sprite/AssetHome/Dot_1/icon-vang.png">Tiền Tệ</button>
+      <button type="button" role="tab" id="gacha" aria-controls="gacha-panel"><img alt="" src="../../../Assets/Project/Sprite/AssetHome/Dot_1/icon-ngoc.png">Gacha</button>
+    </div>
+    <div class="shared-stall" aria-hidden="true"></div>
+    <div class="content" role="tabpanel" id="currency-panel" aria-labelledby="currency" style="--start:19.4;--span:69.8">
+      <img alt="Quỹ khởi đầu, quà mỗi ngày, gói ngọc và đổi vàng" src="shop-currency.png">
+    </div>
+    <div class="content" role="tabpanel" id="gacha-panel" aria-labelledby="gacha" style="--start:20.25;--span:68.35" hidden>
+      <img alt="Vòng quay, mức bảo đảm, bảng tỷ lệ và các phần thưởng" src="shop-gacha.png">
+    </div>
+  </section>
+  <div class="dock" aria-label="Năm mục chính"></div>
+</main>
+<script>
+const sprites = "../../../Assets/Project/Sprite/AssetHome";
+function icon(folder, name, label = "") {
+  const image = document.createElement("img");
+  image.src = `${sprites}/${folder}/icon-${name}.png`;
+  image.alt = label;
+  return image;
+}
+for (const [label, asset, value] of [["Vàng", "vang", "12.480"], ["Ngọc", "ngoc", "3.260"], ["Thể lực", "the-luc", "120/120"]]) {
+  const wallet = document.createElement("div");
+  wallet.className = "wallet";
+  wallet.append(icon("Dot_1", asset, label), value);
+  document.querySelector(".hud").append(wallet);
+}
+for (const [label, asset] of [["Cửa hàng", "cua-hang"], ["Nâng cấp", "nang-cap"], ["Trang chủ", "trang-chu"], ["Phó bản", "thap"], ["Thành tích", "thanh-tich"]]) {
+  const destination = document.createElement("div");
+  destination.className = "destination";
+  if (asset === "cua-hang") destination.setAttribute("aria-current", "page");
+  destination.append(icon("Dot_2", asset), label);
+  document.querySelector(".dock").append(destination);
+}
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function selectTab(id) {
+  for (const tab of tabs) {
+    const selected = tab.id === id;
+    tab.setAttribute("aria-selected", selected);
+    tab.tabIndex = selected ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+  }
+}
+tabs.forEach((tab, index) => {
+  tab.addEventListener("click", () => selectTab(tab.id));
+  tab.addEventListener("keydown", event => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+    event.preventDefault();
+    const target = tabs[event.key === "Home" ? 0 : event.key === "End" ? 1 : 1 - index];
+    selectTab(target.id);
+    target.focus();
+  });
+});
+const params = new URLSearchParams(location.search);
+document.body.classList.toggle("export", params.has("export"));
+if (params.get("art") !== "v1") {
+  document.body.classList.add("art-v2");
+  for (const [id, start, span, side] of [["currency", 18.4, 74.1, 4.65], ["gacha", 20.15, 70.3, 3.1]]) {
+    const panel = document.getElementById(`${id}-panel`);
+    panel.style.setProperty("--start", start);
+    panel.style.setProperty("--span", span);
+    panel.style.setProperty("--side", side);
+    panel.querySelector("img").src = `Shop-Art-v2/shop-${id}-gen.png`;
+  }
+  document.body.classList.toggle("black-bands", params.has("export"));
+}
+if (!["v1", "v2"].includes(params.get("art"))) {
+  document.body.classList.add("art-v3");
+  document.body.classList.toggle("shop-page", params.get("art") !== "v3");
+  const currency = document.getElementById("currency-panel");
+  for (const [name, value] of [["start", 23], ["span", 68.2], ["side", 7.3]]) {
+    currency.style.setProperty(`--${name}`, value);
+  }
+  const gacha = document.getElementById("gacha-panel");
+  for (const [name, value] of [["start", 19.2], ["span", 71], ["side", 3.1]]) {
+    gacha.style.setProperty(`--${name}`, value);
+  }
+  const original = gacha.querySelector("img");
+  const outlines = [
+    "384,284 423,280 434,307 488,316 547,345 596,400 626,451 648,518 650,580 638,646 611,706 572,757 559,780 575,818 604,808 657,835 680,881 661,905 385,928 55,932 33,907 36,855 63,842 60,821 50,773 65,733 56,695 73,645 126,637 151,654 148,597 137,539 148,475 174,423 213,377 258,342 312,323 369,309",
+    "658,346 671,329 985,329 996,353 996,520 982,543 666,544 653,519 653,365",
+    "660,583 678,560 982,559 998,580 998,787 984,810 669,812 655,785",
+    "82,937 103,927 315,926 306,907 324,886 372,891 710,891 751,886 773,901 763,925 981,926 1004,944 1009,1103 994,1126 970,1134 110,1134 82,1120 72,1097 72,956",
+    "118,1188 140,1161 184,1153 242,1154 276,1141 310,1149 456,1153 481,1165 505,1194 506,1244 492,1272 461,1295 154,1295 121,1274 106,1246 106,1217",
+    "583,1187 608,1160 650,1152 708,1154 736,1140 771,1148 920,1153 952,1165 973,1196 978,1245 962,1276 931,1295 621,1295 590,1279 569,1247 570,1214",
+  ];
+  gacha.replaceChildren(...outlines.map((outline, index) => {
+    const layer = original.cloneNode();
+    if (index) layer.alt = "";
+    const points = outline.split(" ").map(point => {
+      const [x, y] = point.split(",").map(Number);
+      return `${100 * x / 1082}% ${100 * y / 1456}%`;
+    });
+    layer.style.clipPath = `polygon(${points.join(",")})`;
+    return layer;
+  }));
+}
+selectTab(params.get("tab") === "gacha" ? "gacha" : "currency");
+</script>
+</html>
