@@ -196,6 +196,7 @@ public class MainSceneUIController : MonoBehaviour
         }
 
         // 3. Parallax cuộn nền ngược chiều trong giai đoạn hành tiến
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Wave_Marching);
         CombatBackgroundScroller scroller = FindFirstObjectByType<CombatBackgroundScroller>();
         if (scroller != null)
         {

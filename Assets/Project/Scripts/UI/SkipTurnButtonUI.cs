@@ -167,6 +167,7 @@ public class SkipTurnButtonUI : MonoBehaviour
 
         if (CombatTurnManager.Instance != null && CombatTurnManager.Instance.IsPlayerTurn)
         {
+            if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Skip_Turn);
             // Hiệu ứng click nén nhẹ
             transform.DOScale(0.92f, 0.1f).OnComplete(() =>
             {

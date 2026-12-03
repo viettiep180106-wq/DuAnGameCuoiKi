@@ -66,13 +66,36 @@ public class CombatBackgroundScroller : MonoBehaviour
     {
         _transform = transform;
         _startLocalPos = _transform.localPosition;
+        ApplyChapterBackground();
         EnsureClonePiece();
     }
 
     private void Start()
     {
         CacheReferences();
+        ApplyChapterBackground();
         EnsureClonePiece();
+    }
+
+    public void ApplyChapterBackground()
+    {
+        if (!GameDataManager.HasInstance) return;
+        Sprite chapterBg = GameDataManager.Instance.GetCombatBackgroundForCurrentLevel();
+        if (chapterBg == null) return;
+
+        SpriteRenderer sr = GetComponent<SpriteRenderer>();
+        if (sr != null && sr.sprite != chapterBg)
+        {
+            sr.sprite = chapterBg;
+        }
+        if (_clonePiece != null)
+        {
+            SpriteRenderer cloneSr = _clonePiece.GetComponent<SpriteRenderer>();
+            if (cloneSr != null && cloneSr.sprite != chapterBg)
+            {
+                cloneSr.sprite = chapterBg;
+            }
+        }
     }
 
     private void EnsureClonePiece()

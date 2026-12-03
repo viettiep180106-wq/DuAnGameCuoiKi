@@ -142,7 +142,11 @@ public class WinPopupUI : EndGamePopupBase
             Tween pop = rt.DOScale(Vector3.one, 0.28f)
                 .SetDelay(delay)
                 .SetEase(Ease.OutBack)
-                .SetUpdate(true);
+                .SetUpdate(true)
+                .OnStart(() =>
+                {
+                    if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Win_Reward_Pop);
+                });
             _rewardTweens.Add(pop);
         }
 
@@ -210,7 +214,7 @@ public class WinPopupUI : EndGamePopupBase
             }
         }
 
-        if (popupRoot != null) popupRoot.SetActive(false);
+        HidePopup();
         GameDataManager.Instance.LoadMainScene(nextLevel);
     }
 }

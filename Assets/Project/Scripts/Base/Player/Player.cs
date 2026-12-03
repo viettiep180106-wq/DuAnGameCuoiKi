@@ -212,6 +212,7 @@ public class Player : BaseCharacter
 
     public void AddShield(float amount, GameObject visualObj = null)
     {
+        if (amount > 0 && AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Skill_Metal);
         // Cộng dồn chỉ số khiên chính xác theo yêu cầu GDD
         CurrentShield += amount;
         UpdateShieldVisualAndText(visualObj);
@@ -285,6 +286,7 @@ public class Player : BaseCharacter
         }
 
         HP = Mathf.Min(HP + amount, MaxHP);
+        if (amount > 0 && AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Player_Heal);
         UpdateHPUI(MaxHP > 0 ? HP / MaxHP : 1f);
         OnStatsUpdated?.Invoke();
 
@@ -497,6 +499,10 @@ public class Player : BaseCharacter
             OnShieldChanged?.Invoke(CurrentShield);
             if (showImpact)
                 metalShieldVisual.PlayImpact(CurrentShield <= 0f);
+            if (AudioManager.HasInstance && absorbed > 0)
+            {
+                AudioManager.Instance.PlaySfx(CurrentShield <= 0f ? AudioId.Shield_Break : AudioId.Shield_Block);
+            }
 
             if (DamageTextManager.Instance != null && absorbed > 0)
             {
@@ -521,6 +527,7 @@ public class Player : BaseCharacter
             }
             UpdateHPUI(MaxHP > 0 ? HP / MaxHP : 1f);
             OnStatsUpdated?.Invoke();
+            if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(isCrit ? AudioId.Hit_Crit : AudioId.Hit_Normal);
 
             // Pop-up số damage nhận vào của Player
             if (DamageTextManager.Instance != null)
@@ -708,6 +715,7 @@ public class Player : BaseCharacter
             HP = Mathf.Max(0f, HP - dotDamage);
             UpdateHPUI(MaxHP > 0 ? HP / MaxHP : 1f);
             OnStatsUpdated?.Invoke();
+            if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Hit_Normal);
 
             Color dotColor = effect.EffectType switch
             {

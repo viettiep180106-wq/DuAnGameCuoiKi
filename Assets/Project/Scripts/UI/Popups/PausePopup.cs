@@ -12,7 +12,9 @@ public class PausePopup : MonoBehaviour
     [SerializeField] private Button surrenderButton;
     [SerializeField] private Button homeButton;
 
-    public bool IsOpen => popupPanel != null && popupPanel.activeSelf;
+    private MainScenePopupLayer popupLayer;
+    public bool IsOpen => popupLayer != null ? popupLayer.IsShowing(popupPanel) :
+        popupPanel != null && popupPanel.activeSelf;
 
     private bool _isInitialized = false;
     private bool _isOpening = false;
@@ -20,7 +22,7 @@ public class PausePopup : MonoBehaviour
     private void Awake()
     {
         EnsureInitialized();
-        if (!_isOpening && popupPanel != null)
+        if (popupLayer == null && !_isOpening && popupPanel != null)
         {
             popupPanel.SetActive(false);
         }
@@ -32,6 +34,7 @@ public class PausePopup : MonoBehaviour
         _isInitialized = true;
 
         if (popupPanel == null) popupPanel = gameObject;
+        popupLayer = popupPanel.GetComponentInParent<MainScenePopupLayer>(true);
         AutoResolveReferences();
 
         if (resumeButton != null)
@@ -81,14 +84,19 @@ public class PausePopup : MonoBehaviour
         }
         if (GameDataManager.HasInstance && GameDataManager.Instance.IsTransitioningScene) return;
 
-        if (popupPanel == null) popupPanel = gameObject;
-        _isOpening = true;
-        popupPanel.SetActive(true);
-        _isOpening = false;
         EnsureInitialized();
-
-        transform.SetAsLastSibling();
+        if (popupLayer != null)
+            popupLayer.Show(popupPanel);
+        else
+        {
+            _isOpening = true;
+            popupPanel.SetActive(true);
+            _isOpening = false;
+            transform.SetAsLastSibling();
+        }
         Time.timeScale = 0f;
+
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.UI_Popup_Open);
 
         if (contentBox != null)
         {
@@ -100,25 +108,33 @@ public class PausePopup : MonoBehaviour
 
     public void ResumeGame()
     {
+        if (!IsOpen) return;
         Time.timeScale = 1f;
+        if (popupLayer != null) popupLayer.BeginClose(popupPanel);
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.UI_Popup_Close);
         if (contentBox != null)
         {
             contentBox.DOKill();
-            contentBox.DOScale(Vector3.zero, 0.2f).SetEase(Ease.InBack).SetUpdate(true).OnComplete(() =>
-            {
-                if (popupPanel != null) popupPanel.SetActive(false);
-            });
+            contentBox.DOScale(Vector3.zero, 0.2f).SetEase(Ease.InBack).SetUpdate(true).OnComplete(HidePopup);
         }
         else
         {
-            popupPanel.SetActive(false);
+            HidePopup();
         }
+    }
+
+    private void HidePopup()
+    {
+        if (popupLayer != null)
+            popupLayer.Hide(popupPanel);
+        else if (popupPanel != null)
+            popupPanel.SetActive(false);
     }
 
     public void RestartGame()
     {
         Time.timeScale = 1f;
-        if (popupPanel != null) popupPanel.SetActive(false);
+        HidePopup();
 
         if (GameDataManager.HasInstance)
         {
@@ -133,7 +149,7 @@ public class PausePopup : MonoBehaviour
     public void SurrenderGame()
     {
         Time.timeScale = 1f;
-        popupPanel.SetActive(false);
+        HidePopup();
         if (GameManager.instance != null)
         {
             GameManager.instance.OnLoseGame?.Invoke(true);
@@ -143,7 +159,7 @@ public class PausePopup : MonoBehaviour
     public void ReturnToHome()
     {
         Time.timeScale = 1f;
-        if (popupPanel != null) popupPanel.SetActive(false);
+        HidePopup();
 
         if (GameDataManager.HasInstance)
         {

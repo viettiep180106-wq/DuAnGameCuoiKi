@@ -19,10 +19,12 @@ public abstract class EndGamePopupBase : MonoBehaviour
     [SerializeField] protected Button replayButton;
 
     private bool _listenersBound = false;
+    private MainScenePopupLayer popupLayer;
 
     protected virtual void Awake()
     {
         if (popupRoot == null) popupRoot = gameObject;
+        popupLayer = popupRoot.GetComponentInParent<MainScenePopupLayer>(true);
         AutoResolveBaseReferences();
         BindBaseListeners();
     }
@@ -86,16 +88,13 @@ public abstract class EndGamePopupBase : MonoBehaviour
         AutoResolveBaseReferences();
         BindBaseListeners();
 
-        if (popupRoot != null)
-        {
-            popupRoot.SetActive(true);
-        }
+        if (popupLayer != null)
+            popupLayer.Show(popupRoot);
         else
         {
-            gameObject.SetActive(true);
+            (popupRoot != null ? popupRoot : gameObject).SetActive(true);
+            transform.SetAsLastSibling();
         }
-
-        transform.SetAsLastSibling();
 
         if (contentBox != null)
         {
@@ -105,10 +104,19 @@ public abstract class EndGamePopupBase : MonoBehaviour
         }
     }
 
+    public void HidePopup()
+    {
+        if (popupLayer != null)
+            popupLayer.Hide(popupRoot);
+        else if (popupRoot != null)
+            popupRoot.SetActive(false);
+    }
+
     public virtual void ReturnToHome()
     {
         Time.timeScale = 1f;
-        if (popupRoot != null) popupRoot.SetActive(false);
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.UI_Click);
+        HidePopup();
 
         if (GameDataManager.HasInstance)
         {
@@ -135,7 +143,8 @@ public abstract class EndGamePopupBase : MonoBehaviour
     public virtual void RestartLevel()
     {
         Time.timeScale = 1f;
-        if (popupRoot != null) popupRoot.SetActive(false);
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.UI_Click);
+        HidePopup();
 
         if (GameDataManager.HasInstance)
         {

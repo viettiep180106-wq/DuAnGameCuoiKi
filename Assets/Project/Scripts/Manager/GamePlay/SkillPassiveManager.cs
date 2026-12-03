@@ -396,6 +396,19 @@ public class SkillPassiveManager : MonoBehaviour
 
             if (skillObj != null)
             {
+                if (AudioManager.HasInstance)
+                {
+                    AudioId sfxId = stoneType switch
+                    {
+                        TypeStone.Fire => AudioId.Skill_Fire,
+                        TypeStone.Ice => AudioId.Skill_Ice,
+                        TypeStone.Light => AudioId.Skill_Metal,
+                        TypeStone.Wood => AudioId.Skill_Wood,
+                        TypeStone.Earth => AudioId.Skill_Earth,
+                        _ => AudioId.None
+                    };
+                    AudioManager.Instance.PlaySfx(sfxId);
+                }
                 SkillPassive skill = skillObj.GetComponent<SkillPassive>();
                 if (skill != null)
                 {

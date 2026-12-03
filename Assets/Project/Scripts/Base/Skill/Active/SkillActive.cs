@@ -204,16 +204,19 @@ public class SkillActive : MonoBehaviour
         switch (skillType)
         {
             case ActiveSkillType.MeteorStrike:
+                if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Skill_Fire);
                 // Sát thương hỏa toàn sân
                 DealAoEDamageToAllEnemies(playerAtk * skillDamageMultiplier, ElementType.Fire);
                 break;
 
             case ActiveSkillType.AbsoluteFreeze:
+                if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Skill_Ice);
                 // Đóng băng toàn bộ quái trong 3.5s
                 FreezeAllEnemies(3.5f);
                 break;
 
             case ActiveSkillType.SacredShield:
+                if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Skill_Metal);
                 // Tăng máu và khiên
                 if (player != null)
                 {
@@ -222,6 +225,7 @@ public class SkillActive : MonoBehaviour
                 break;
 
             case ActiveSkillType.BladeStorm:
+                if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Skill_Metal);
                 // Kiếm khí xuyên thấu
                 DealAoEDamageToAllEnemies(playerAtk * skillDamageMultiplier * 1.2f, ElementType.Metal);
                 break;

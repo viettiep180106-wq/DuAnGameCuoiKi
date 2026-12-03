@@ -81,12 +81,14 @@ public class CurrencyAndFlowTests
         Assert.IsTrue(first.isFirstClear);
         Assert.AreEqual(938, first.gold, "Level 1 Normal First Clear Gold = Round(Round(500*1.25)*1.5) = 938");
         Assert.AreEqual(62, first.gem, "Level 1 Normal First Clear Gem = Round(50*1.25) = 62 (banker rounding)");
-        Assert.AreEqual(5, first.stamina, "First Clear hoàn lại 5 Thể lực");
+        Assert.AreEqual(5, first.stamina, "First Clear hoàn lại 5 Đá năng lượng");
+        Assert.AreEqual(5, first.EnergyStone);
 
         Assert.IsFalse(repeat.isFirstClear);
         Assert.AreEqual(625, repeat.gold);
         Assert.AreEqual(12, repeat.gem);
-        Assert.AreEqual(0, repeat.stamina);
+        Assert.AreEqual(1, repeat.stamina, "Repeat clear cấp 1 Normal vẫn thưởng ít nhất 1 Đá năng lượng");
+        Assert.AreEqual(1, repeat.EnergyStone);
     }
 
     [Test]

@@ -1,0 +1,463 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c04b9f74f18eb84fae175c2f36a6daa, type: 3}
+  m_Name: SoundBank
+  m_EditorClassIdentifier: Assembly-CSharp::SoundBankSO
+  entries:
+  - id: 1
+    clips: []
+    volume: 1
+    pitchRange: {x: 1, y: 1}
+    minIntervalSeconds: 0
+    isBgm: 1
+    loop: 1
+  - id: 2
+    clips: []
+    volume: 1
+    pitchRange: {x: 1, y: 1}
+    minIntervalSeconds: 0
+    isBgm: 1
+    loop: 1
+  - id: 3
+    clips: []
+    volume: 1
+    pitchRange: {x: 1, y: 1}
+    minIntervalSeconds: 0
+    isBgm: 1
+    loop: 1
+  - id: 4
+    clips: []
+    volume: 1
+    pitchRange: {x: 1, y: 1}
+    minIntervalSeconds: 0
+    isBgm: 1
+    loop: 1
+  - id: 10
+    clips: []
+    volume: 1
+    pitchRange: {x: 1, y: 1}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 11
+    clips: []
+    volume: 1
+    pitchRange: {x: 1, y: 1}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 100
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 101
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 102
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 103
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 104
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 105
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 106
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 110
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 111
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 112
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 113
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 200
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 201
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 202
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 203
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 204
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 205
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 206
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 207
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 208
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 209
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 210
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 300
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 301
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 302
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 303
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 304
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 310
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 311
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 312
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 313
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 314
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 320
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 321
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 322
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 323
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 324
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 325
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 330
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 331
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 332
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 333
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 334
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 400
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 401
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 402
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 410
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 411
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 412
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 413
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 414
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 415
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 416
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 417
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 418
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 419
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 420
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0
+  - id: 421
+    clips: []
+    volume: 1
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    isBgm: 0
+    loop: 0

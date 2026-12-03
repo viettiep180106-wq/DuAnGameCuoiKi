@@ -97,8 +97,11 @@ public static class LevelRewardCalculator
             ? Mathf.RoundToInt((50f + (normalizedLevel - 1) * 10f) * diffMul)
             : Mathf.Max(5, Mathf.RoundToInt((10f + (normalizedLevel - 1) * 2f) * diffMul));
 
-        // 3. Thể lực (Stamina): Hoàn lại 5 Thể lực (bằng chi phí Xuất phát) khi vượt ải lần đầu
-        int stamina = isFirstClear ? DefaultStageStaminaCost : 0;
+        // 3. Đá Năng Lượng (Energy Stone): Thưởng cho nâng cấp kỹ năng Đá & quy đổi Shop
+        // (Không còn cơ chế trừ thể lực khi xuất phát, slot 3 WinPopup dùng để thưởng Đá Năng Lượng)
+        int stamina = isFirstClear
+            ? Mathf.Max(DefaultStageStaminaCost, Mathf.RoundToInt((DefaultStageStaminaCost + (normalizedLevel - 1) * 2f) * (normalizedLevel == 1 ? 1f : diffMul)))
+            : Mathf.Max(1, Mathf.RoundToInt((1f + (normalizedLevel - 1) * 0.5f) * diffMul));
 
         return new LevelRewardBundle
         {

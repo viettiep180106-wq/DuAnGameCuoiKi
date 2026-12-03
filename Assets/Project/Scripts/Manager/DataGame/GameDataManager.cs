@@ -36,6 +36,8 @@ public class GameDataManager : MonoBehaviour
     [SerializeField] private DialogueDatabaseSO dialogueDatabase;
     [SerializeField] private EnemyDatabaseSO enemyDatabase;
     [SerializeField] private PlayerDataSO defaultPlayerData;
+    [SerializeField] private ChapterDatabaseSO chapterDatabase;
+    [SerializeField] private AvatarDatabaseSO avatarDatabase;
 
     [Header("UI Font (Scene/Prefab Wired - Avoids Editor-Only AssetDatabase)")]
     [SerializeField] private TMP_FontAsset bannerFont;
@@ -87,6 +89,8 @@ public class GameDataManager : MonoBehaviour
     public DialogueDatabaseSO DialogueDatabase => dialogueDatabase;
     public EnemyDatabaseSO EnemyDatabase => enemyDatabase;
     public PlayerDataSO DefaultPlayerData => defaultPlayerData;
+    public ChapterDatabaseSO ChapterDatabase => chapterDatabase;
+    public AvatarDatabaseSO AvatarDatabase => avatarDatabase;
     public TMP_FontAsset BannerFont => bannerFont;
     public GameObject SkillContainerPrefab => skillContainerPrefab;
     public GameObject EnemyProjectilePrefab => enemyProjectilePrefab;
@@ -207,6 +211,33 @@ public class GameDataManager : MonoBehaviour
         levelCurrent = Mathf.Max(1, levelNumber);
     }
 
+    public ResolvedChapterInfo GetCurrentChapterInfo()
+    {
+        int activeLevel = levelCurrent > 0 ? levelCurrent : 1;
+        if (chapterDatabase != null)
+        {
+            return chapterDatabase.ResolveForLevel(activeLevel);
+        }
+
+        int chap = ((activeLevel - 1) / 10) + 1;
+        int stage = ((activeLevel - 1) % 10) + 1;
+        return new ResolvedChapterInfo
+        {
+            chapterIndex = chap,
+            chapterTitle = chap == 1 ? "Ngoại Ô Tân Thủ" : $"Vùng Đất Bí Ẩn {chap}",
+            formattedTitle = chap == 1 ? "Hồi 1: Ngoại Ô Tân Thủ" : $"Hồi {chap}: Vùng Đất Bí Ẩn {chap}",
+            levelNumber = activeLevel,
+            stageInChapter = stage,
+            totalStagesInChapter = 10,
+            isFallback = true
+        };
+    }
+
+    public Sprite GetCombatBackgroundForCurrentLevel()
+    {
+        return chapterDatabase != null ? chapterDatabase.ResolveForLevel(levelCurrent > 0 ? levelCurrent : 1).combatBackground : null;
+    }
+
     public LevelDataSO GetLevelData(int levelNumber)
     {
         if (levelDataArray == null || levelDataArray.Length == 0)
@@ -300,6 +331,14 @@ public class GameDataManager : MonoBehaviour
         if (defaultPlayerData == null)
         {
             defaultPlayerData = Resources.Load<PlayerDataSO>("ScriptObject/Character/Player/PlayerData_Default");
+        }
+        if (chapterDatabase == null)
+        {
+            chapterDatabase = Resources.Load<ChapterDatabaseSO>("Database/ChapterDatabase");
+        }
+        if (avatarDatabase == null)
+        {
+            avatarDatabase = Resources.Load<AvatarDatabaseSO>("Database/AvatarDatabase");
         }
         if (skillContainerPrefab == null)
         {

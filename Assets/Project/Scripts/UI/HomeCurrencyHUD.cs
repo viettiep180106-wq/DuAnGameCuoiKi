@@ -1,16 +1,18 @@
 using UnityEngine;
+using UnityEngine.UI;
 using TMPro;
 
 /// <summary>
-/// Đồng bộ 3 loại tiền tệ (Vàng, Ngọc, Thể lực) lên thanh HUD dùng chung của HomeScene (HomeHUD_Shared).
-/// Sử dụng cơ chế lắng nghe Event từ CurrencyManager, không poll trong Update().
+/// Đồng bộ 3 loại tiền tệ (Vàng, Ngọc, Đá Năng Lượng) và Avatar người chơi lên thanh HUD của HomeScene.
+/// Sử dụng cơ chế lắng nghe Event từ CurrencyManager và PlayerProfileManager, không poll trong Update().
 /// </summary>
 public class HomeCurrencyHUD : MonoBehaviour
 {
-    [Header("HUD Text References")]
+    [Header("HUD Text & Avatar References")]
     [SerializeField] private TMP_Text goldText;
     [SerializeField] private TMP_Text gemText;
-    [SerializeField] private TMP_Text staminaText;
+    [SerializeField] private TMP_Text energyStoneText;
+    [SerializeField] private Image playerAvatarImage;
 
     private void Awake()
     {
@@ -27,7 +29,13 @@ public class HomeCurrencyHUD : MonoBehaviour
             CurrencyManager.Instance.OnCurrencyChanged += HandleCurrencyChanged;
         }
 
+        if (PlayerProfileManager.Instance != null)
+        {
+            PlayerProfileManager.Instance.OnAvatarChanged += HandleAvatarChanged;
+        }
+
         RefreshUI();
+        RefreshAvatar();
     }
 
     private void OnDisable()
@@ -37,21 +45,51 @@ public class HomeCurrencyHUD : MonoBehaviour
             CurrencyManager.Instance.OnCurrenciesSynced -= RefreshUI;
             CurrencyManager.Instance.OnCurrencyChanged -= HandleCurrencyChanged;
         }
+
+        if (PlayerProfileManager.HasInstance)
+        {
+            PlayerProfileManager.Instance.OnAvatarChanged -= HandleAvatarChanged;
+        }
     }
 
     private void AutoResolveReferences()
     {
         if (goldText == null)
         {
-            goldText = transform.Find("icon-vang/SoLuong")?.GetComponent<TMP_Text>();
+            goldText = transform.Find("Container/icon-vang/Nen/SoLuong")?.GetComponent<TMP_Text>()
+                ?? transform.Find("icon-vang/SoLuong")?.GetComponent<TMP_Text>();
         }
         if (gemText == null)
         {
-            gemText = transform.Find("icon-ngoc/SoLuong")?.GetComponent<TMP_Text>();
+            gemText = transform.Find("Container/icon-ngoc/Nen/SoLuong")?.GetComponent<TMP_Text>()
+                ?? transform.Find("icon-ngoc/SoLuong")?.GetComponent<TMP_Text>();
         }
-        if (staminaText == null)
+        if (energyStoneText == null)
         {
-            staminaText = transform.Find("icon-the-luc/SoLuong")?.GetComponent<TMP_Text>();
+            energyStoneText = transform.Find("Container/icon-the-luc/Nen/SoLuong")?.GetComponent<TMP_Text>()
+                ?? transform.Find("icon-the-luc/SoLuong")?.GetComponent<TMP_Text>();
+        }
+        if (playerAvatarImage == null)
+        {
+            playerAvatarImage = transform.Find("Container/GameObject/KhungAvatar/Avatar")?.GetComponent<Image>();
+        }
+    }
+
+    private void HandleAvatarChanged(Sprite newAvatar)
+    {
+        if (playerAvatarImage != null && newAvatar != null)
+        {
+            playerAvatarImage.sprite = newAvatar;
+        }
+    }
+
+    private void RefreshAvatar()
+    {
+        if (!Application.isPlaying || !PlayerProfileManager.HasInstance || playerAvatarImage == null) return;
+        Sprite current = PlayerProfileManager.Instance.GetCurrentAvatarSprite();
+        if (current != null)
+        {
+            playerAvatarImage.sprite = current;
         }
     }
 
@@ -73,9 +111,9 @@ public class HomeCurrencyHUD : MonoBehaviour
         {
             gemText.text = $"{mgr.Gem:N0}";
         }
-        if (staminaText != null)
+        if (energyStoneText != null)
         {
-            staminaText.text = $"{mgr.Stamina}/{mgr.MaxStamina}";
+            energyStoneText.text = $"{mgr.EnergyStone:N0}";
         }
     }
 }

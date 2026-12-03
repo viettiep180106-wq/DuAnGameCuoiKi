@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Main Scene · Cài đặt và Thoát trận</title>
+<style>
+@font-face{font-family:Nunito;src:url('../../../Assets/Project/Fonts/Nunito.ttf');font-weight:400 800}
+@font-face{font-family:Nunito;src:url('../../../Assets/Project/Fonts/Nunito-Black.ttf');font-weight:900}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e1d3;color:#3b2a22;font-family:Nunito,system-ui,sans-serif}
+.controls{display:flex;justify-content:center;gap:8px;padding:12px}
+.controls button{padding:8px 16px;border:1px solid #774c33;border-radius:8px;background:#fff7e6;color:#3b2a22;font:900 .94rem Nunito,system-ui;cursor:pointer}
+.controls button[aria-pressed=true]{background:#ffcf69}
+.screen{--assets:'../../../Assets/Project/Sprite/AssetHome';position:relative;container-type:inline-size;width:min(100%,610px);margin:auto;aspect-ratio:9/16;overflow:hidden;background:#476d4c url('../../../Assets/Project/Sprite/AssetHome/BackGroundHome.png') center/cover}
+.export .screen{width:100vw}
+.export .controls{display:none}
+.board{position:absolute;left:11%;right:11%;bottom:8%;display:grid;grid-template-columns:repeat(6,1fr);gap:.45cqw;padding:1.5cqw;border:1.1cqw solid #523526;border-radius:3cqw;background:#2c3040}
+.board img{width:100%;aspect-ratio:1;object-fit:contain;padding:1.25cqw;border-radius:.8cqw;background:#ffffff12}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#151c2ab8}
+.popup{--accent:#dc9632;--accent-dark:#8a4820;--wash:#f8cb70;--ink:#52321e;position:relative;width:84%;padding:9.2cqw 4.6cqw 4.6cqw;border:.81cqw solid #58392b;border-radius:4.2cqw;background:linear-gradient(#fff1cf,#f5dfb4);box-shadow:0 1.25cqw 0 #311f1bad,inset 0 0 0 .65cqw #fef6e4;color:#4b3024;text-align:center}
+.popup.is-settings{--accent:#4f8581;--accent-dark:#285957;--wash:#c4e2d3;--ink:#2f5d55}
+.popup.is-quit{--accent:#956249;--accent-dark:#573729;--wash:#f5d59a;--ink:#593a2c}
+.ribbon{position:absolute;top:-3.6cqw;left:7%;width:86%;margin:0;padding:1.2cqw 0;border:.59cqw solid var(--accent-dark);border-radius:2.4cqw;background:var(--accent);color:#fff9e8;text-shadow:0 .55cqw var(--accent-dark);box-shadow:inset 0 .52cqw #ffffff55,0 .6cqw #311f1b88;font-size:6.9cqw;font-weight:900;letter-spacing:.06cqw}
+.stage{position:relative;display:grid;place-items:center;height:29cqw;margin:0 0 .9cqw}
+.stage::before{content:"";position:absolute;width:34cqw;height:23cqw;border-radius:50%;background:radial-gradient(ellipse,var(--wash),#fff1cf00 73%)}
+.stage img{z-index:1;width:44cqw;height:29cqw;object-fit:contain}
+.close{position:absolute;z-index:2;top:-2.8cqw;right:-2cqw;width:7.2cqw;height:7.2cqw;border:.55cqw solid #5d392d;border-radius:50%;background:#ed9371;color:#4e2924;box-shadow:inset 0 .42cqw #ffc3a1,0 .42cqw #51333388;font:900 5cqw/1 Nunito,system-ui;cursor:pointer}
+.audio{display:grid;gap:1.55cqw;margin:0 0 3.5cqw}
+.audio-row{display:grid;grid-template-columns:8.3cqw 1fr 10cqw;align-items:center;column-gap:1.45cqw;padding:1.35cqw 1.6cqw;border:.35cqw solid #bd956c;border-radius:2cqw;background:#fffae8;text-align:left;font-size:3.4cqw;font-weight:900}
+.audio-row img{grid-row:span 2;width:7.6cqw;height:7.6cqw;object-fit:contain}
+.audio-row label{line-height:1.28}
+.audio-row output{grid-column:3;grid-row:1/3;font-size:2.8cqw;color:#375c52;justify-self:end}
+.volume{grid-column:2;width:100%;height:3.3cqw;margin:0;accent-color:#4f8581;cursor:pointer;appearance:none;background:transparent}
+.volume::-webkit-slider-runnable-track{height:1.75cqw;border:.26cqw solid #497165;border-radius:4cqw;background:linear-gradient(to right,#609d82 0 var(--vol),#e0d3b8 var(--vol) 100%)}
+.volume::-webkit-slider-thumb{appearance:none;width:3.85cqw;height:3.85cqw;margin-top:-1.29cqw;border:.36cqw solid #537063;border-radius:50%;background:#fff2cb;box-shadow:0 .3cqw #355e4d75}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:1.6cqw}
+.action{display:flex;align-items:center;justify-content:center;gap:1cqw;min-height:8.4cqw;border:.4cqw solid #926750;border-radius:1.7cqw;background:#e7cfaa;box-shadow:inset 0 .43cqw #fff6da,0 .42cqw #8b6250;color:#4e2c20;font:900 3.5cqw Nunito,system-ui;white-space:nowrap}
+.action:not(span){cursor:pointer}
+.action.primary{border-color:#945020;background:#ffc95b;box-shadow:inset 0 .43cqw #ffe8a4,0 .42cqw #945020}
+.action.replay{background:#d8e5da;box-shadow:inset 0 .43cqw #f2f8ed,0 .42cqw #72907a;border-color:#728679}
+.action.danger{background:#f3c6b7;box-shadow:inset 0 .43cqw #ffe5d7,0 .42cqw #a5655a;border-color:#a5655a;color:#702f2c}
+.action img{width:4.7cqw;height:4.7cqw;object-fit:contain}
+.action .glyph{font-size:4.7cqw;line-height:1;min-width:4.7cqw;text-align:center}
+.action .play{width:0;height:0;border-top:1.55cqw solid transparent;border-bottom:1.55cqw solid transparent;border-left:2.55cqw solid currentColor;margin:0 .7cqw}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="controls" role="group" aria-label="Popup để duyệt">
+  <button type="button" data-show="settings">Cài đặt</button>
+  <button type="button" data-show="quit">Thoát trận</button>
+</div>
+<main class="screen" aria-label="Mô phỏng Main Scene">
+  <div class="board" aria-hidden="true"></div>
+  <div class="overlay">
+    <section class="popup is-settings" id="settings" aria-labelledby="settings-title">
+      <h1 class="ribbon" id="settings-title">CÀI ĐẶT</h1>
+      <button class="close" type="button" data-close aria-label="Đóng cài đặt">×</button>
+      <div class="stage"><img src="settings-hero.png" alt="Capybara pháp sư chỉnh âm lượng"></div>
+      <div class="audio">
+        <div class="audio-row">
+          <img src="icon-nhac-nen.png" alt="">
+          <label for="bgm">Nhạc nền</label>
+          <input class="volume" type="range" id="bgm" min="0" max="100" value="80" style="--vol:80%">
+          <output for="bgm">80%</output>
+        </div>
+        <div class="audio-row">
+          <img src="icon-hieu-ung.png" alt="">
+          <label for="sfx">Hiệu ứng âm thanh</label>
+          <input class="volume" type="range" id="sfx" min="0" max="100" value="100" style="--vol:100%">
+          <output for="sfx">100%</output>
+        </div>
+      </div>
+      <div class="actions">
+        <span class="action"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_2/icon-trang-chu.png" alt="">Về Trang Chủ</span>
+        <button type="button" class="action primary" data-close><span class="play" aria-hidden="true"></span>Tiếp Tục</button>
+      </div>
+    </section>
+    <section class="popup is-quit" id="quit" aria-labelledby="quit-title" hidden>
+      <h1 class="ribbon" id="quit-title">TẠM DỪNG</h1>
+      <div class="stage"><img src="quit-hero.png" alt="Capybara pháp sư đứng bên biển chỉ đường"></div>
+      <div class="actions">
+        <span class="action replay"><span class="glyph" aria-hidden="true">↻</span>Chơi Lại</span>
+        <button type="button" class="action primary" data-close><span class="play" aria-hidden="true"></span>Tiếp Tục</button>
+        <span class="action"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_2/icon-trang-chu.png" alt="">Về Trang Chủ</span>
+        <span class="action danger"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_4/Dungeon/icon-co-cheo.png" alt="">Bỏ Cuộc</span>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+const targets = ["settings", "quit"];
+const overlay = document.querySelector(".overlay");
+const buttons = [...document.querySelectorAll("[data-show]")];
+function show(id) {
+  overlay.hidden = !id;
+  for (const target of targets) document.getElementById(target).hidden = target !== id;
+  for (const button of buttons) button.setAttribute("aria-pressed", button.dataset.show === id);
+}
+buttons.forEach(button => button.addEventListener("click", () => show(button.dataset.show)));
+document.querySelectorAll("[data-close]").forEach(button => button.addEventListener("click", () => show(null)));
+document.querySelectorAll(".volume").forEach(input => {
+  const output = input.parentElement.querySelector("output");
+  input.addEventListener("input", () => {
+    const value = `${input.value}%`;
+    input.style.setProperty("--vol", value);
+    output.value = value;
+  });
+});
+const board = document.querySelector(".board");
+const tokens = ["Wood", "Fire", "Water", "Earth", "Ligth"];
+for (let i = 0; i < 36; i++) {
+  const tile = document.createElement("img");
+  tile.alt = "";
+  tile.src = `../../../Assets/Project/Sprite/${tokens[(i*13+i*i)%tokens.length]}.png`;
+  board.append(tile);
+}
+const params = new URLSearchParams(location.search);
+document.body.classList.toggle("export", params.has("export"));
+show(params.get("state") === "quit" ? "quit" : "settings");
+</script>
+</body>
+</html>

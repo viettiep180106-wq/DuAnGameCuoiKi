@@ -1,11 +1,12 @@
+using System;
+using System.Collections.Generic;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
-using DG.Tweening;
-using System.Collections.Generic;
 
 public class SwitchPageUI : MonoBehaviour
 {
-    [System.Serializable]
+    [Serializable]
     public class PageUI
     {
         public Toggle tabToggle;
@@ -14,9 +15,12 @@ public class SwitchPageUI : MonoBehaviour
         [HideInInspector] public RectTransform toggleRect;
         [HideInInspector] public RectTransform iconRect;
         [HideInInspector] public RectTransform bgRect;
+        [HideInInspector] public GameObject bgLeafObj;
         [HideInInspector] public LayoutElement layoutElement;
         [HideInInspector] public float initialIconY;
     }
+
+    public event Action<int> OnPageChanged;
 
     [Header("Pages Settings")]
     public List<PageUI> pages = new List<PageUI>();
@@ -27,15 +31,20 @@ public class SwitchPageUI : MonoBehaviour
     public Ease easeType = Ease.OutCubic;
 
     [Header("Tab Size & Animation Settings")]
-    public Vector2 activeTabSize = new Vector2(220f, 200f);
-    public Vector2 inactiveTabSize = new Vector2(180f, 200f);
-    public Vector3 activeTabScale = new Vector3(1.1f, 1.1f, 1f);
+    public Vector2 activeTabSize = new Vector2(216f, 155f);
+    public Vector2 inactiveTabSize = new Vector2(216f, 155f);
+    public Vector3 activeTabScale = Vector3.one;
     public Vector3 inactiveTabScale = Vector3.one;
 
     [Header("Icon & BG Settings")]
-    public Vector2 activeIconSize = new Vector2(170f, 170f);
-    public Vector2 inactiveIconSize = new Vector2(120f, 120f);
-    public float activeIconOffsetY = 50f;
+    public Vector2 activeIconSize = new Vector2(104f, 104f);
+    public Vector2 inactiveIconSize = new Vector2(104f, 104f);
+    public Vector3 activeIconScale = new Vector3(1.28f, 1.28f, 1f);
+    public Vector3 inactiveIconScale = Vector3.one;
+    public Ease activeIconEase = Ease.OutBack;
+    public float activeIconOffsetY = 12f;
+
+    public int CurrentActiveIndex => currentActiveIndex;
 
     private float slideDistance;
     private int currentActiveIndex = -1;
@@ -56,10 +65,13 @@ public class SwitchPageUI : MonoBehaviour
             int index = i;
             PageUI page = pages[i];
 
+            if (page.tabToggle == null) continue;
+
             // Cache các component của từng Tab để tránh gọi Find/GetComponent nhiều lần
             page.toggleRect = page.tabToggle.GetComponent<RectTransform>();
             Transform iconTrans = page.tabToggle.transform.Find("icon");
-            Transform bgTrans = page.tabToggle.transform.Find("BG");
+            Transform bgTrans = page.tabToggle.transform.Find("NenDangChon")
+                ?? page.tabToggle.transform.Find("BG");
 
             if (iconTrans != null)
             {
@@ -70,6 +82,8 @@ public class SwitchPageUI : MonoBehaviour
             if (bgTrans != null)
             {
                 page.bgRect = bgTrans.GetComponent<RectTransform>();
+                Transform laTrans = bgTrans.Find("La");
+                page.bgLeafObj = laTrans != null ? laTrans.gameObject : null;
             }
 
             // Tự động lấy hoặc thêm LayoutElement để hoạt động mượt với HorizontalLayoutGroup
@@ -130,6 +144,12 @@ public class SwitchPageUI : MonoBehaviour
 
             pages[index].pageRect.DOAnchorPosX(0, tweenDuration).SetEase(easeType);
             currentActiveIndex = index;
+
+            if (AudioManager.HasInstance)
+            {
+                AudioManager.Instance.PlaySfx(AudioId.UI_Bar_Switch);
+            }
+            OnPageChanged?.Invoke(index);
         }
         else
         {
@@ -159,9 +179,10 @@ public class SwitchPageUI : MonoBehaviour
 
         Vector2 targetTabSize = isOn ? activeTabSize : inactiveTabSize;
         Vector3 targetTabScale = isOn ? activeTabScale : inactiveTabScale;
-        Vector2 targetIconSize = isOn ? activeIconSize : inactiveIconSize;
+        Vector3 targetIconScale = isOn ? activeIconScale : inactiveIconScale;
         float targetIconY = isOn ? (page.initialIconY + activeIconOffsetY) : page.initialIconY;
-        Vector3 targetBgScale = isOn ? Vector3.zero : Vector3.one;
+        Vector3 targetBgScale = isOn ? Vector3.one : Vector3.zero;
+        bool tabSizeDiffers = activeTabSize != inactiveTabSize;
 
         // Dừng các tween cũ trên tab này để tránh xung đột khi bấm liên tục
         if (page.toggleRect != null) page.toggleRect.DOKill();
@@ -173,62 +194,77 @@ public class SwitchPageUI : MonoBehaviour
         {
             if (page.toggleRect != null)
             {
-                page.toggleRect.sizeDelta = targetTabSize;
+                if (tabSizeDiffers) page.toggleRect.sizeDelta = targetTabSize;
                 page.toggleRect.localScale = targetTabScale;
             }
-            if (page.layoutElement != null)
+            if (page.layoutElement != null && tabSizeDiffers)
             {
                 page.layoutElement.preferredWidth = targetTabSize.x;
                 page.layoutElement.preferredHeight = targetTabSize.y;
             }
             if (page.iconRect != null)
             {
-                page.iconRect.sizeDelta = targetIconSize;
+                page.iconRect.localScale = targetIconScale;
                 page.iconRect.anchoredPosition = new Vector2(page.iconRect.anchoredPosition.x, targetIconY);
             }
             if (page.bgRect != null)
             {
                 page.bgRect.localScale = targetBgScale;
             }
-            if (containerRect != null)
+            if (page.bgLeafObj != null)
+            {
+                page.bgLeafObj.SetActive(isOn);
+            }
+            if (tabSizeDiffers && containerRect != null)
             {
                 LayoutRebuilder.MarkLayoutForRebuild(containerRect);
             }
             return;
         }
 
-        // 1. Phóng to kích thước của chính Option (hỗ trợ cả RectTransform lẫn HorizontalLayoutGroup)
+        // 1. Phóng to khung tab nếu có cấu hình lệch kích thước (tránh rebuild Layout mỗi frame nếu size bằng nhau)
         if (page.toggleRect != null)
         {
-            page.toggleRect.DOSizeDelta(targetTabSize, duration)
-                .SetEase(easeType)
-                .OnUpdate(() =>
-                {
-                    if (containerRect != null)
+            if (tabSizeDiffers)
+            {
+                page.toggleRect.DOSizeDelta(targetTabSize, duration)
+                    .SetEase(easeType)
+                    .OnUpdate(() =>
                     {
-                        LayoutRebuilder.MarkLayoutForRebuild(containerRect);
-                    }
-                });
+                        if (containerRect != null)
+                        {
+                            LayoutRebuilder.MarkLayoutForRebuild(containerRect);
+                        }
+                    });
+            }
 
-            page.toggleRect.DOScale(targetTabScale, duration).SetEase(easeType);
+            if (activeTabScale != inactiveTabScale)
+            {
+                page.toggleRect.DOScale(targetTabScale, duration).SetEase(easeType);
+            }
         }
 
-        if (page.layoutElement != null)
+        if (page.layoutElement != null && tabSizeDiffers)
         {
             page.layoutElement.DOPreferredSize(targetTabSize, duration).SetEase(easeType);
         }
 
-        // 2. Hiệu ứng Icon phóng to và nhô lên theo tọa độ gốc (không bị cộng dồn lệch vị trí)
+        // 2. Hiệu ứng Icon phóng to (Scale) và nhô nhẹ theo tọa độ gốc
         if (page.iconRect != null)
         {
-            page.iconRect.DOSizeDelta(targetIconSize, duration).SetEase(easeType);
+            Ease iconScaleEase = isOn ? activeIconEase : easeType;
+            page.iconRect.DOScale(targetIconScale, duration).SetEase(iconScaleEase);
             page.iconRect.DOAnchorPosY(targetIconY, duration).SetEase(easeType);
         }
 
-        // 3. Hiệu ứng ẩn/hiện BG
+        // 3. Hiệu ứng hiện/ẩn nền đang chọn (NenDangChon + lá trang trí La)
+        if (page.bgLeafObj != null)
+        {
+            page.bgLeafObj.SetActive(isOn);
+        }
         if (page.bgRect != null)
         {
-            page.bgRect.DOScale(targetBgScale, duration).SetEase(easeType);
+            page.bgRect.DOScale(targetBgScale, duration * 0.7f).SetEase(easeType);
         }
     }
 

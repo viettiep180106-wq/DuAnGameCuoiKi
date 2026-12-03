@@ -89,6 +89,7 @@ public class DialogueManager : MonoBehaviour
 
     public void SkipDialogue(bool immediate)
     {
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Dialogue_Skip);
         if (skipAutoEndRoutine != null)
         {
             // Bấm lần 2 trong lúc chờ 1s -> kết thúc ngay lập tức
@@ -508,6 +509,7 @@ public class DialogueManager : MonoBehaviour
 
     private void OnNextClicked()
     {
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Dialogue_Next);
         if (isTyping)
         {
             // Bấm khi đang gõ: Hiện hết chữ ngay
@@ -555,6 +557,7 @@ public class DialogueManager : MonoBehaviour
         foreach (char letter in sentence.ToCharArray())
         {
             if (currentBubbleText != null) currentBubbleText.text += letter;
+            if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Dialogue_Blip);
             ScrollToBottom();
             yield return new WaitForSeconds(0.02f);
         }

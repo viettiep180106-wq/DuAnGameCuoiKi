@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f11f9232f3156ee46921310bc61d20da, type: 3}
+  m_Name: AvatarDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::AvatarDatabaseSO
+  defaultAvatarId: avatar_default
+  avatars:
+  - avatarId: avatar_default
+    displayName: "Ph\xE1p S\u01B0 M\u0169 Xanh"
+    avatarSprite: {fileID: 21300000, guid: 839d96579fac4d24a9fd009a2ae88867, type: 3}
+    unlockedByDefault: 1
+  - avatarId: avatar_khan_do
+    displayName: "Capy Kh\u0103n \u0110\u1ECF"
+    avatarSprite: {fileID: 21300000, guid: 9042a1b1c55b3f74094d9c70f9edd1cd, type: 3}
+    unlockedByDefault: 1
+  - avatarId: avatar_khan_xanh
+    displayName: "Capy Kh\u0103n Xanh"
+    avatarSprite: {fileID: 21300000, guid: 1f5c44840d5da1b4990440dba4b25d21, type: 3}
+    unlockedByDefault: 0
+  - avatarId: avatar_nhin_thang
+    displayName: "Capy Ng\u1ED9 Ngh\u0129nh"
+    avatarSprite: {fileID: 21300000, guid: 29cd05d9148bf5c49bfa2869b54cefae, type: 3}
+    unlockedByDefault: 0
+  - avatarId: avatar_chua_la
+    displayName: "Capy Ch\u1ED3i L\xE1"
+    avatarSprite: {fileID: 21300000, guid: 3b7f7a69b22873d4f96d9bed5750a095, type: 3}
+    unlockedByDefault: 0
+  - avatarId: avatar_phi_cong
+    displayName: "Capy Phi C\xF4ng"
+    avatarSprite: {fileID: 21300000, guid: f6fc1da3a72ed6e4e8d4fc93915f0512, type: 3}
+    unlockedByDefault: 0

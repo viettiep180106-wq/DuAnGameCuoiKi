@@ -273,6 +273,7 @@ public class RuneEventUIController : MonoBehaviour
         // Kiểm tra lõi năng lượng
         if (Player.Instance != null && !Player.Instance.TrySpendEnergy(25))
         {
+            if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.UI_Error_Shake);
             if (_stoneNoticeText != null)
             {
                 _stoneNoticeText.text = "<color=red>Không đủ 25 Lõi Năng Lượng để khai mở!</color>";
@@ -283,6 +284,7 @@ public class RuneEventUIController : MonoBehaviour
         }
 
         _stoneShakeTween?.Kill();
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Rune_Stone_Crack);
 
         // Chạy animation vỡ đá + bừng sáng Glow Light
         StartCoroutine(CrackStoneAndTransitionRoutine());
@@ -519,6 +521,7 @@ public class RuneEventUIController : MonoBehaviour
             if (currentAngle - lastPegAngle >= pegStep)
             {
                 lastPegAngle = Mathf.Floor(currentAngle / pegStep) * pegStep;
+                if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Rune_Wheel_Tick);
                 if (_pointerTransform != null)
                 {
                     _pointerTransform.DOKill();
@@ -578,13 +581,17 @@ public class RuneEventUIController : MonoBehaviour
         string displayName = info != null ? info.displayName : GetBuffName(resultType);
         string description = info != null ? info.description : "";
 
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Rune_Wheel_Win);
+
         if (isBuff)
         {
+            if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Event_Buff_Good);
             ApplyBuff(resultType);
             DialogueManager.Instance?.AddDirectDialogue("Thánh Vật", $"Tuyệt vời! Bàn xoay dừng lại ở ô phước lành: nhận [{displayName}]!", false);
         }
         else
         {
+            if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Event_Debuff_Bad);
             ApplyDebuff(resultType);
             DialogueManager.Instance?.AddDirectDialogue("Pháp Sư", $"Ui da! Xui quá, quay trúng ngay [{displayName}]! Lần sau phải rửa tay mới được!", true);
         }
@@ -729,6 +736,7 @@ public class RuneEventUIController : MonoBehaviour
         }
 
         // Animation xào bài lượn sóng & đổi 3 frame: Deck_Roll -> Shuffle_1 -> Shuffle_2
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Rune_Card_Shuffle);
         if (_deckTransform != null)
         {
             _deckTransform.gameObject.SetActive(true);
@@ -832,6 +840,11 @@ public class RuneEventUIController : MonoBehaviour
     {
         if (cardIndex < 0 || cardIndex >= _currentCardBuffs.Length) return;
 
+        if (AudioManager.HasInstance)
+        {
+            AudioManager.Instance.PlaySfx(AudioId.Rune_Card_Flip);
+            AudioManager.Instance.PlaySfx(AudioId.Event_Buff_Good);
+        }
         BuffDebuffType selectedBuff = _currentCardBuffs[cardIndex];
         ApplyBuff(selectedBuff);
 
@@ -892,6 +905,7 @@ public class RuneEventUIController : MonoBehaviour
     {
         if (_btnChestOpen != null) _btnChestOpen.interactable = false;
         _hasInteractedWithActivity = true;
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Rune_Chest_Open);
 
         if (_chestImage != null) _chestImage.transform.DOKill();
 
@@ -974,6 +988,12 @@ public class RuneEventUIController : MonoBehaviour
 
         Button chosenBtn = isLeft ? _btnEnvelopeBuff : _btnEnvelopeDebuff;
         if (chosenBtn != null) chosenBtn.transform.DOPunchScale(Vector3.one * 0.25f, 0.35f, 6);
+
+        if (AudioManager.HasInstance)
+        {
+            AudioManager.Instance.PlaySfx(AudioId.Rune_Envelope_Pick);
+            AudioManager.Instance.PlaySfx(isBuffEnvelope ? AudioId.Event_Buff_Good : AudioId.Event_Debuff_Bad);
+        }
 
         if (isBuffEnvelope)
         {

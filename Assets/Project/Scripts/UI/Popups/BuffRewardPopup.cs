@@ -58,6 +58,8 @@ public class BuffRewardPopup : MonoBehaviour
 
         RollCards();
 
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.UI_Popup_Open);
+
         // Animation mở popup nảy nhẹ
         if (cardContainer != null)
         {
@@ -95,6 +97,7 @@ public class BuffRewardPopup : MonoBehaviour
     {
         if (index < 0 || index >= currentOfferedBuffs.Length) return;
 
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Event_Buff_Good);
         ApplyBuff(currentOfferedBuffs[index]);
 
         // Đóng popup

@@ -458,6 +458,7 @@ public class BoardController : MonoBehaviour
             _unlockedStonesBuffer.RemoveAt(randIdx);
             onLocked?.Invoke(chosen);
         }
+        if (count > 0 && AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Stone_Locked);
     }
 
     /// <summary>
@@ -477,6 +478,7 @@ public class BoardController : MonoBehaviour
                 onFrozen?.Invoke(stone);
             }
         }
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Row_Frozen);
     }
 
     /// <summary>
@@ -636,6 +638,10 @@ public class BoardController : MonoBehaviour
         }
 
         int totalMatchedStones = listMatch.Count;
+        if (AudioManager.HasInstance)
+        {
+            AudioManager.Instance.PlaySfx(AudioId.Stone_Match_Pop, 1f, isCascade ? 1.12f : 1.0f);
+        }
         _pendingMatchBatchBuffer.Clear();
         if (SkillPassiveManager.instance != null)
         {
@@ -813,6 +819,7 @@ public class BoardController : MonoBehaviour
             if (stoneB != null && stoneB.isLocked)
             {
                 stoneB.transform.DOShakePosition(0.2f, 6f);
+                if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.UI_Error_Shake);
             }
             _isResolvingMatch = false;
             canTrans = true;
@@ -820,6 +827,7 @@ public class BoardController : MonoBehaviour
         }
 
         Vector2Int IndexB = stoneB.GetOriginIndex();
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Stone_Swap);
         TrySwap(stone, stoneB);
         grid[Index.x][Index.y].SwapStoneToSlot(grid[IndexB.x][IndexB.y]);
 
@@ -836,6 +844,7 @@ public class BoardController : MonoBehaviour
         }
         else
         {
+            if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Stone_Swap_Invalid);
             TrySwap(stone, stoneB);
             grid[Index.x][Index.y].SwapStoneToSlot(grid[IndexB.x][IndexB.y]);
             yield return new WaitForSeconds(0.35f);
@@ -903,6 +912,7 @@ public class BoardController : MonoBehaviour
     /// </summary>
     public void SlideInBoard(float duration = 0.45f, Action onComplete = null)
     {
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Board_SlideIn);
         if (center != null)
         {
             center.DOKill();
@@ -924,6 +934,7 @@ public class BoardController : MonoBehaviour
     /// </summary>
     public void SlideOutBoard(float duration = 0.4f, Action onComplete = null)
     {
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Board_SlideOut);
         if (center != null)
         {
             center.DOKill();

@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
 using DG.Tweening;
+using TMPro;
 
 public class SettingsPopup : MonoBehaviour
 {
@@ -17,8 +18,13 @@ public class SettingsPopup : MonoBehaviour
     [SerializeField] private Slider sfxSlider;
     [SerializeField] private Button closeButton;
     [SerializeField] private Button homeButton;
+    [SerializeField] private Button resumeButton;
+    [SerializeField] private TMP_Text bgmPercentText;
+    [SerializeField] private TMP_Text sfxPercentText;
 
-    public bool IsOpen => popupContainer != null && popupContainer.activeSelf;
+    private MainScenePopupLayer popupLayer;
+    public bool IsOpen => popupLayer != null ? popupLayer.IsShowing(popupContainer) :
+        popupContainer != null && popupContainer.activeSelf;
 
     private bool _isInitialized = false;
     private bool _isOpening = false;
@@ -26,7 +32,7 @@ public class SettingsPopup : MonoBehaviour
     private void Awake()
     {
         EnsureInitialized();
-        if (!_isOpening && popupContainer != null)
+        if (popupLayer == null && !_isOpening && popupContainer != null)
         {
             popupContainer.SetActive(false);
         }
@@ -38,12 +44,18 @@ public class SettingsPopup : MonoBehaviour
         _isInitialized = true;
 
         if (popupContainer == null) popupContainer = gameObject;
+        popupLayer = popupContainer.GetComponentInParent<MainScenePopupLayer>(true);
         AutoResolveReferences();
 
         if (closeButton != null)
         {
             closeButton.onClick.RemoveListener(ClosePopup);
             closeButton.onClick.AddListener(ClosePopup);
+        }
+        if (resumeButton != null && resumeButton != closeButton)
+        {
+            resumeButton.onClick.RemoveListener(ClosePopup);
+            resumeButton.onClick.AddListener(ClosePopup);
         }
         if (homeButton != null)
         {
@@ -56,6 +68,7 @@ public class SettingsPopup : MonoBehaviour
             bgmSlider.value = PlayerPrefs.GetFloat("BGM_Volume", 0.8f);
             bgmSlider.onValueChanged.RemoveListener(OnBgmChanged);
             bgmSlider.onValueChanged.AddListener(OnBgmChanged);
+            SetPercent(bgmPercentText, bgmSlider.value);
         }
 
         if (sfxSlider != null)
@@ -63,6 +76,7 @@ public class SettingsPopup : MonoBehaviour
             sfxSlider.value = PlayerPrefs.GetFloat("SFX_Volume", 1.0f);
             sfxSlider.onValueChanged.RemoveListener(OnSfxChanged);
             sfxSlider.onValueChanged.AddListener(OnSfxChanged);
+            SetPercent(sfxPercentText, sfxSlider.value);
         }
     }
 
@@ -101,14 +115,19 @@ public class SettingsPopup : MonoBehaviour
         }
         if (GameDataManager.HasInstance && GameDataManager.Instance.IsTransitioningScene) return;
 
-        if (popupContainer == null) popupContainer = gameObject;
-        _isOpening = true;
-        popupContainer.SetActive(true);
-        _isOpening = false;
         EnsureInitialized();
-
-        transform.SetAsLastSibling();
+        if (popupLayer != null)
+            popupLayer.Show(popupContainer);
+        else
+        {
+            _isOpening = true;
+            popupContainer.SetActive(true);
+            _isOpening = false;
+            transform.SetAsLastSibling();
+        }
         Time.timeScale = 0f;
+
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.UI_Popup_Open);
 
         if (contentBox != null)
         {
@@ -120,40 +139,68 @@ public class SettingsPopup : MonoBehaviour
 
     public void ClosePopup()
     {
+        if (!IsOpen) return;
         Time.timeScale = 1f;
+        if (popupLayer != null) popupLayer.BeginClose(popupContainer);
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.UI_Popup_Close);
 
         if (contentBox != null)
         {
             contentBox.DOKill();
-            contentBox.DOScale(Vector3.zero, 0.2f).SetEase(Ease.InBack).SetUpdate(true).OnComplete(() =>
-            {
-                if (popupContainer != null) popupContainer.SetActive(false);
-            });
+            contentBox.DOScale(Vector3.zero, 0.2f).SetEase(Ease.InBack).SetUpdate(true).OnComplete(HidePopup);
         }
         else
         {
-            popupContainer.SetActive(false);
+            HidePopup();
         }
+    }
+
+    private void HidePopup()
+    {
+        if (popupLayer != null)
+            popupLayer.Hide(popupContainer);
+        else if (popupContainer != null)
+            popupContainer.SetActive(false);
+    }
+
+    public static void NotifyBgmVolumeChanged(float value)
+    {
+        float clamped = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat("BGM_Volume", clamped);
+        PlayerPrefs.Save();
+        OnBgmVolumeChanged?.Invoke(clamped);
+    }
+
+    public static void NotifySfxVolumeChanged(float value)
+    {
+        float clamped = Mathf.Clamp01(value);
+        PlayerPrefs.SetFloat("SFX_Volume", clamped);
+        PlayerPrefs.Save();
+        OnSfxVolumeChanged?.Invoke(clamped);
     }
 
     private void OnBgmChanged(float value)
     {
-        PlayerPrefs.SetFloat("BGM_Volume", value);
-        PlayerPrefs.Save();
-        OnBgmVolumeChanged?.Invoke(value);
+        SetPercent(bgmPercentText, value);
+        NotifyBgmVolumeChanged(value);
     }
 
     private void OnSfxChanged(float value)
     {
-        PlayerPrefs.SetFloat("SFX_Volume", value);
-        PlayerPrefs.Save();
-        OnSfxVolumeChanged?.Invoke(value);
+        SetPercent(sfxPercentText, value);
+        NotifySfxVolumeChanged(value);
+    }
+
+    private static void SetPercent(TMP_Text label, float value)
+    {
+        if (label != null)
+            label.SetText("{0:0}%", Mathf.RoundToInt(value * 100f));
     }
 
     public void ReturnToHome()
     {
         Time.timeScale = 1f;
-        if (popupContainer != null) popupContainer.SetActive(false);
+        HidePopup();
 
         if (GameDataManager.HasInstance)
         {

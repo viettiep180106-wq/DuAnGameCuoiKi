@@ -338,6 +338,13 @@ public class EnemyBase : BaseCharacter
 
         // PHÂN BIỆT DỰA VÀO HÌNH THÁI CỦA ĐÚNG CHIÊU THỨC ĐANG THI TRIỂN:
         EnemySkillActionType currentActionType = isSkill ? GetSkillActionType() : GetNormalAttackActionType();
+        if (AudioManager.HasInstance)
+        {
+            AudioId atkSfx = currentActionType == EnemySkillActionType.MeleeDash
+                ? AudioId.Enemy_Melee
+                : (currentActionType == EnemySkillActionType.RangedSpell ? AudioId.Enemy_Projectile : AudioId.Enemy_Special);
+            AudioManager.Instance.PlaySfx(atkSfx);
+        }
         bool shouldDashToPlayer = (currentActionType == EnemySkillActionType.MeleeDash);
         Attack(isSkill ? 2 : 1); // Animation chỉ chạy sau khi zoom xong trở lại bình thường
         var attackVfx = EnemyAttackVfx.Begin(this, _cachedPlayer, isSkill);
@@ -1245,6 +1252,7 @@ public class EnemyBase : BaseCharacter
 
             if (currentShield < shieldBefore)
             {
+                if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(currentShield <= 0f ? AudioId.Shield_Break : AudioId.Shield_Block);
                 EnemyEarthArmorVfx.OnShieldHit(this, currentShield <= 0f);
                 EnemyWoodStatusVfx.OnShieldHit(this, currentShield <= 0f);
                 EnemyMetalStatusVfx.OnArmorHit(this, shieldHit:true, broke:currentShield <= 0f);
@@ -1294,6 +1302,12 @@ public class EnemyBase : BaseCharacter
         if (HP > 0 && damageTaken > 0 && animController != null)
         {
             animController.ActiveAnimation(TypeAnimationAtivity.isHit);
+        }
+        if (damageTaken > 0 && AudioManager.HasInstance)
+        {
+            float elemMul = ElementalHelper.GetMultiplier(attackerElement, currentElement);
+            AudioId hitId = elemMul > 1.05f ? AudioId.Hit_Counter : (isCrit ? AudioId.Hit_Crit : AudioId.Hit_Normal);
+            AudioManager.Instance.PlaySfx(hitId);
         }
 
         // Cơ chế Phản Sát Thương (Tank / Boss Hạt Nham Thạch / Boss Đất Nung phản % sát thương nhận vào)

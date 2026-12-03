@@ -228,6 +228,13 @@ public class GameManager : MonoBehaviour
             LevelManager.instance.OnStepStart?.Invoke(step);
         }
 
+        if (AudioManager.HasInstance)
+        {
+            StepData sd = LevelManager.instance != null ? LevelManager.instance.GetStepData(step) : null;
+            bool isBossStep = (sd != null && sd.GetStepDifficulty() == StepDifficulty.VeryHard) || step >= maxSteps;
+            AudioManager.Instance.PlayBgm(isBossStep ? AudioId.BGM_Combat_Boss : AudioId.BGM_Combat_Normal);
+        }
+
         // Khởi động hệ thống chiến đấu Turn-based 5v1 theo chuẩn GDD
         if (CombatTurnManager.Instance == null)
         {
@@ -363,6 +370,7 @@ public class GameManager : MonoBehaviour
         SetState(GamePlayState.GameOverLose);
         isWaveCombatActive = false;
         isHandlingWaveClear = false;
+        if (set && AudioManager.HasInstance) AudioManager.Instance.PlayStinger(AudioId.Jingle_Lose);
 
         // Ngắt toàn bộ hoạt động gameplay và sự kiện chuyển wave khi game kết thúc
         StopAllCoroutines();
@@ -405,14 +413,12 @@ public class GameManager : MonoBehaviour
         if (Lose != null)
         {
             LosePopupUI loseUI = Lose.GetComponent<LosePopupUI>();
-            if (set && loseUI != null)
-            {
-                loseUI.ShowLose(step, maxSteps);
-            }
-            else
-            {
+            if (loseUI == null)
                 Lose.SetActive(set);
-            }
+            else if (set)
+                loseUI.ShowLose(step, maxSteps);
+            else
+                loseUI.HidePopup();
         }
     }
 
@@ -428,6 +434,7 @@ public class GameManager : MonoBehaviour
         SetState(GamePlayState.GameOverWin);
         isWaveCombatActive = false;
         isHandlingWaveClear = false;
+        if (set && AudioManager.HasInstance) AudioManager.Instance.PlayStinger(AudioId.Jingle_Win);
 
         if (Player.Instance != null)
         {
@@ -491,14 +498,12 @@ public class GameManager : MonoBehaviour
         if (Win != null)
         {
             WinPopupUI winUI = Win.GetComponent<WinPopupUI>();
-            if (set && winUI != null)
-            {
-                winUI.ShowWin(rewardBundle);
-            }
-            else
-            {
+            if (winUI == null)
                 Win.SetActive(set);
-            }
+            else if (set)
+                winUI.ShowWin(rewardBundle);
+            else
+                winUI.HidePopup();
         }
     }
 

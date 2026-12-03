@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Main Scene · Popup kết quả</title>
+<style>
+@font-face{font-family:Nunito;src:url('../../../Assets/Project/Fonts/Nunito.ttf');font-weight:400 800}
+@font-face{font-family:Nunito;src:url('../../../Assets/Project/Fonts/Nunito-Black.ttf');font-weight:900}
+*{box-sizing:border-box}
+body{margin:0;background:#e9e1d3;color:#3b2a22;font-family:Nunito,system-ui,sans-serif}
+.controls{display:flex;justify-content:center;gap:8px;padding:12px}
+.controls button{padding:8px 16px;border:1px solid #774c33;border-radius:8px;background:#fff7e6;color:#3b2a22;font:900 .94rem Nunito,system-ui;cursor:pointer}
+.controls button[aria-pressed=true]{background:#ffcf69}
+.screen{--assets:'../../../Assets/Project/Sprite/AssetHome';position:relative;container-type:inline-size;width:min(100%,610px);margin:auto;aspect-ratio:9/16;overflow:hidden;background:#476d4c url('../../../Assets/Project/Sprite/AssetHome/BackGroundHome.png') center/cover}
+.export .screen{width:100vw}
+.export .controls{display:none}
+.board{position:absolute;left:11%;right:11%;bottom:8%;display:grid;grid-template-columns:repeat(6,1fr);gap:.45cqw;padding:1.5cqw;border:1.1cqw solid #523526;border-radius:3cqw;background:#2c3040}
+.board img{width:100%;aspect-ratio:1;object-fit:contain;padding:1.25cqw;border-radius:.8cqw;background:#ffffff12}
+.overlay{position:absolute;inset:0;display:grid;place-items:center;background:#151c2ab8}
+.popup{--accent:#dc9632;--accent-dark:#8a4820;--wash:#f8cb70;--ink:#52321e;position:relative;width:84%;padding:9.2cqw 4.6cqw 4.6cqw;border:.81cqw solid #58392b;border-radius:4.2cqw;background:linear-gradient(#fff1cf,#f5dfb4);box-shadow:0 1.25cqw 0 #311f1bad,inset 0 0 0 .65cqw #fef6e4;color:#4b3024;text-align:center}
+.popup.is-lose{--accent:#7d579c;--accent-dark:#4b335f;--wash:#d9c5eb;--ink:#493351}
+.ribbon{position:absolute;top:-3.6cqw;left:7%;width:86%;margin:0;padding:1.2cqw 0;border:.59cqw solid var(--accent-dark);border-radius:2.4cqw;background:var(--accent);color:#fff9e8;text-shadow:0 .55cqw var(--accent-dark);box-shadow:inset 0 .52cqw #ffffff55,0 .6cqw #311f1b88;font-size:6.9cqw;font-weight:900;letter-spacing:.06cqw}
+.result-line{margin:0;color:var(--ink);font-size:3.9cqw;font-weight:900}
+.stage{position:relative;display:grid;place-items:center;height:37cqw;margin-top:.8cqw}
+.stage::before{content:"";position:absolute;width:35cqw;height:30cqw;border-radius:50%;background:radial-gradient(ellipse,var(--wash),#fff1cf00 73%)}
+.stage img{z-index:1;width:39cqw;height:37cqw;object-fit:contain}
+.first-clear{display:inline-block;margin:-1.2cqw 0 2.3cqw;padding:.55cqw 2.1cqw;border:1px solid #b88342;border-radius:10cqw;background:#ffecb1;color:#74431e;font-size:2.6cqw;font-weight:900}
+.summary{min-height:19cqw;margin-bottom:3.6cqw}
+.summary h2{margin:0 0 1.2cqw;font-size:3.15cqw;font-weight:900}
+.rewards{display:grid;grid-template-columns:repeat(3,1fr);gap:1cqw}
+.reward{display:grid;justify-items:center;align-content:center;min-height:18cqw;border:.29cqw solid #caa06c;border-radius:1.7cqw;background:#fff7de;padding:.9cqw 0}
+.reward img{width:6.1cqw;height:6.1cqw;object-fit:contain}
+.reward b{font-size:3.65cqw;line-height:1.16}
+.reward span,.progress span{font-size:2.45cqw;font-weight:900;color:#715442}
+.progress{display:grid;gap:1.25cqw;padding:1.8cqw 2cqw;border:.3cqw solid #b49a86;border-radius:1.7cqw;background:#fff7e4}
+.progress ol{display:grid;grid-template-columns:repeat(10,1fr);gap:.53cqw;margin:0;padding:0;list-style:none}
+.progress li{height:2.08cqw;border-radius:.58cqw;background:#d8ccbd}
+.progress li.done{background:#946cad}
+.progress li.reached{outline:.36cqw solid #725184;outline-offset:.16cqw;background:#efe2f8}
+.actions{display:grid;grid-template-columns:1fr 1.18fr;gap:1.5cqw}
+.action{display:grid;place-items:center;min-height:8cqw;border:.4cqw solid #8b6250;border-radius:1.7cqw;background:#e7cfaa;box-shadow:inset 0 .43cqw #fff6da,0 .42cqw #8b6250;font-size:3.5cqw;font-weight:900}
+.action.primary{border-color:#945020;background:#ffc95b;box-shadow:inset 0 .43cqw #ffe8a4,0 .42cqw #945020;color:#4e2c20}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="controls" role="group" aria-label="Trạng thái để duyệt">
+  <button type="button" data-show="win">Chiến thắng</button>
+  <button type="button" data-show="lose">Thất bại</button>
+</div>
+<main class="screen" aria-label="Mô phỏng Main Scene">
+  <div class="board" aria-hidden="true"></div>
+  <div class="overlay">
+    <section class="popup" id="win" aria-labelledby="win-title">
+      <h1 class="ribbon" id="win-title">CHIẾN THẮNG!</h1>
+      <p class="result-line">Hoàn thành Ải 1 (Thường)</p>
+      <div class="stage"><img src="win-hero.png" alt="Capybara pháp sư nâng cúp vàng"></div>
+      <div class="first-clear">Vượt ải lần đầu</div>
+      <div class="summary"><h2>Phần thưởng</h2>
+        <div class="rewards">
+          <div class="reward"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_1/icon-vang.png" alt=""><b>+938</b><span>Vàng</span></div>
+          <div class="reward"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_1/icon-ngoc.png" alt=""><b>+62</b><span>Ngọc</span></div>
+          <div class="reward"><img src="../../../Assets/Project/Sprite/AssetHome/Dot_1/icon-the-luc.png" alt=""><b>+5</b><span>Thể lực</span></div>
+        </div>
+      </div>
+      <div class="actions"><span class="action">Về Trang Chủ</span><span class="action primary">Màn Tiếp</span></div>
+    </section>
+    <section class="popup is-lose" id="lose" aria-labelledby="lose-title" hidden>
+      <h1 class="ribbon" id="lose-title">THẤT BẠI</h1>
+      <p class="result-line">Dừng bước tại Wave 7 / 10</p>
+      <div class="stage"><img src="lose-hero.png" alt="Capybara pháp sư ngồi nghỉ bên trượng sao"></div>
+      <div class="summary"><h2>Tiến độ trận</h2>
+        <div class="progress"><ol aria-label="Dừng ở Wave 7 trên 10"><li class="done"></li><li class="done"></li><li class="done"></li><li class="done"></li><li class="done"></li><li class="done"></li><li class="reached"></li><li></li><li></li><li></li></ol><span>Wave 7</span></div>
+      </div>
+      <div class="actions"><span class="action">Về Trang Chủ</span><span class="action primary">Chơi Lại</span></div>
+    </section>
+  </div>
+</main>
+<script>
+const targets = ["win", "lose"];
+const buttons = [...document.querySelectorAll("[data-show]")];
+function show(id) {
+  for (const target of targets) document.getElementById(target).hidden = target !== id;
+  for (const button of buttons) button.setAttribute("aria-pressed", button.dataset.show === id);
+}
+buttons.forEach(button => button.addEventListener("click", () => show(button.dataset.show)));
+const board = document.querySelector(".board");
+const tokens = ["Wood", "Fire", "Water", "Earth", "Ligth"];
+for (let i = 0; i < 36; i++) {
+  const tile = document.createElement("img");
+  tile.alt = "";
+  tile.src = `../../../Assets/Project/Sprite/${tokens[(i*13+i*i)%tokens.length]}.png`;
+  board.append(tile);
+}
+const params = new URLSearchParams(location.search);
+document.body.classList.toggle("export", params.has("export"));
+show(params.get("state") === "lose" ? "lose" : "win");
+</script>
+</body>
+</html>

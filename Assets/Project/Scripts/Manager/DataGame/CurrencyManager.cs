@@ -18,10 +18,11 @@ public class CurrencyManager : MonoBehaviour
     public static bool HasInstance => _instance != null;
     public static CurrencyManager Instance => _instance != null ? _instance : EnsureRuntimeInstance();
 
-    [Header("Stamina Regen Config")]
+    [Header("Energy Stone & Legacy Stamina Config")]
     [SerializeField] private int defaultMaxStamina = DefaultMaxStamina;
     [SerializeField] private int staminaRegenIntervalSeconds = DefaultStaminaRegenSeconds;
-    [SerializeField] private bool autoRegenInUpdate = true;
+    [SerializeField] private bool enableStaminaRegen = false;
+    [SerializeField] private bool autoRegenInUpdate = false;
 
     private CurrencySaveData _data = new CurrencySaveData();
     private bool _isInitialized = false;
@@ -30,6 +31,7 @@ public class CurrencyManager : MonoBehaviour
 
     public int Gold => EnsureInitialized().gold;
     public int Gem => EnsureInitialized().gem;
+    public int EnergyStone => EnsureInitialized().stamina;
     public int Stamina => EnsureInitialized().stamina;
     public int MaxStamina => Mathf.Max(1, EnsureInitialized().maxStamina);
     public int HighestClearedLevel => EnsureInitialized().highestClearedLevel;
@@ -115,7 +117,7 @@ public class CurrencyManager : MonoBehaviour
 
     private void Update()
     {
-        if (!autoRegenInUpdate || !_isInitialized || _isVolatileTestMode) return;
+        if (!enableStaminaRegen || !autoRegenInUpdate || !_isInitialized || _isVolatileTestMode) return;
 
         _regenCheckTimer += Time.unscaledDeltaTime;
         if (_regenCheckTimer >= 1f)
@@ -127,7 +129,7 @@ public class CurrencyManager : MonoBehaviour
 
     private void OnApplicationFocus(bool hasFocus)
     {
-        if (hasFocus && _isInitialized && !_isVolatileTestMode)
+        if (hasFocus && enableStaminaRegen && _isInitialized && !_isVolatileTestMode)
         {
             RefreshStaminaRegen(GetCurrentUnixSeconds());
         }
@@ -135,7 +137,7 @@ public class CurrencyManager : MonoBehaviour
 
     private void OnApplicationPause(bool pauseStatus)
     {
-        if (!pauseStatus && _isInitialized && !_isVolatileTestMode)
+        if (!pauseStatus && enableStaminaRegen && _isInitialized && !_isVolatileTestMode)
         {
             RefreshStaminaRegen(GetCurrentUnixSeconds());
         }
@@ -299,6 +301,11 @@ public class CurrencyManager : MonoBehaviour
         return true;
     }
 
+    public bool TrySpendEnergyStone(int amount)
+    {
+        return TrySpendCurrency(CurrencyType.EnergyStone, Mathf.Max(0, amount));
+    }
+
     public bool TrySpendStaminaForStage(int cost = LevelRewardCalculator.DefaultStageStaminaCost)
     {
         return TrySpendCurrency(CurrencyType.Stamina, Mathf.Max(0, cost));
@@ -411,7 +418,10 @@ public class CurrencyManager : MonoBehaviour
                     loaded.stamina = Mathf.Max(0, loaded.stamina);
                     if (loaded.clearedLevels == null) loaded.clearedLevels = new System.Collections.Generic.List<int>();
                     _data = loaded;
-                    RefreshStaminaRegenInternal(_data, GetCurrentUnixSeconds(), saveIfChanged: true);
+                    if (enableStaminaRegen)
+                    {
+                        RefreshStaminaRegenInternal(_data, GetCurrentUnixSeconds(), saveIfChanged: true);
+                    }
                     return;
                 }
             }

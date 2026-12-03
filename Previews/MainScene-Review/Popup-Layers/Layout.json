@@ -1,0 +1,217 @@
+{
+  "WinFrame": {
+    "x": 67,
+    "y": 373,
+    "width": 946,
+    "height": 1143
+  },
+  "WinBadge": {
+    "x": 405,
+    "y": 975,
+    "width": 270,
+    "height": 69
+  },
+  "WinGold": {
+    "x": 136,
+    "y": 1111,
+    "width": 273,
+    "height": 211
+  },
+  "WinGem": {
+    "x": 403,
+    "y": 1111,
+    "width": 274,
+    "height": 211
+  },
+  "WinStamina": {
+    "x": 671,
+    "y": 1111,
+    "width": 273,
+    "height": 211
+  },
+  "WinHome": {
+    "x": 136,
+    "y": 1344,
+    "width": 372,
+    "height": 104
+  },
+  "WinNext": {
+    "x": 508,
+    "y": 1344,
+    "width": 436,
+    "height": 104
+  },
+  "WinReplay": {
+    "x": 508,
+    "y": 1344,
+    "width": 436,
+    "height": 104
+  },
+  "WinDynamic": [
+    {
+      "x": 144.078125,
+      "y": 530.546875,
+      "width": 791.84375,
+      "height": 58,
+      "fontSize": "42.12px",
+      "color": "rgb(82, 50, 30)"
+    },
+    {
+      "x": 225.15625,
+      "y": 1208.734375,
+      "width": 94.59375,
+      "height": 45.71875,
+      "fontSize": "39.42px",
+      "color": "rgb(75, 48, 36)"
+    },
+    {
+      "x": 504.515625,
+      "y": 1208.734375,
+      "width": 70.953125,
+      "height": 45.71875,
+      "fontSize": "39.42px",
+      "color": "rgb(75, 48, 36)"
+    },
+    {
+      "x": 783.890625,
+      "y": 1208.734375,
+      "width": 47.296875,
+      "height": 45.71875,
+      "fontSize": "39.42px",
+      "color": "rgb(75, 48, 36)"
+    }
+  ],
+  "LoseFrame": {
+    "x": 67,
+    "y": 429,
+    "width": 946,
+    "height": 1031
+  },
+  "LoseHome": {
+    "x": 136,
+    "y": 1288,
+    "width": 372,
+    "height": 104
+  },
+  "LoseReplay": {
+    "x": 508,
+    "y": 1288,
+    "width": 436,
+    "height": 104
+  },
+  "LoseDynamic": [
+    {
+      "x": 144.078125,
+      "y": 586.5,
+      "width": 791.84375,
+      "height": 58,
+      "fontSize": "42.12px",
+      "color": "rgb(73, 51, 81)"
+    },
+    {
+      "x": 168.671875,
+      "y": 1134.109375,
+      "width": 742.65625,
+      "height": 22.453125,
+      "fontSize": "16px",
+      "color": "rgb(75, 48, 36)"
+    },
+    {
+      "x": 168.671875,
+      "y": 1170.0625,
+      "width": 742.65625,
+      "height": 36,
+      "fontSize": "26.46px",
+      "color": "rgb(113, 84, 66)"
+    }
+  ],
+  "SettingsFrame": {
+    "x": 67,
+    "y": 475,
+    "width": 960,
+    "height": 939
+  },
+  "SettingsClose": {
+    "x": 921,
+    "y": 495,
+    "width": 95,
+    "height": 95
+  },
+  "SettingsHome": {
+    "x": 136,
+    "y": 1237,
+    "width": 404,
+    "height": 108
+  },
+  "SettingsResume": {
+    "x": 540,
+    "y": 1237,
+    "width": 404,
+    "height": 108
+  },
+  "SettingsDynamic": [
+    {
+      "x": 269.625,
+      "y": 1020.46875,
+      "width": 522.375,
+      "height": 35.625,
+      "fontSize": "13.3333px",
+      "color": "rgb(16, 16, 16)"
+    },
+    {
+      "x": 850.203125,
+      "y": 993.78125,
+      "width": 65.453125,
+      "height": 42,
+      "fontSize": "30.24px",
+      "color": "rgb(55, 92, 82)"
+    },
+    {
+      "x": 269.625,
+      "y": 1154.984375,
+      "width": 522.375,
+      "height": 35.625,
+      "fontSize": "13.3333px",
+      "color": "rgb(16, 16, 16)"
+    },
+    {
+      "x": 832.0625,
+      "y": 1128.296875,
+      "width": 83.59375,
+      "height": 42,
+      "fontSize": "30.24px",
+      "color": "rgb(55, 92, 82)"
+    }
+  ],
+  "QuitFrame": {
+    "x": 67,
+    "y": 566,
+    "width": 946,
+    "height": 757
+  },
+  "QuitReplay": {
+    "x": 136,
+    "y": 1038,
+    "width": 404,
+    "height": 108
+  },
+  "QuitResume": {
+    "x": 540,
+    "y": 1038,
+    "width": 404,
+    "height": 108
+  },
+  "QuitHome": {
+    "x": 136,
+    "y": 1146,
+    "width": 404,
+    "height": 108
+  },
+  "QuitSurrender": {
+    "x": 540,
+    "y": 1146,
+    "width": 404,
+    "height": 108
+  },
+  "QuitDynamic": []
+}

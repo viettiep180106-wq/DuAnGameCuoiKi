@@ -17,7 +17,9 @@ public class SceneTransitionButton : MonoBehaviour
 
     [SerializeField] private TargetScene targetScene = TargetScene.MainScene;
     [SerializeField] private int levelNumber = 1;
-    [SerializeField] private int staminaCost = 0;
+    [SerializeField, HideInInspector] private int staminaCost = 0;
+
+    public int StaminaCost => Mathf.Max(0, staminaCost);
 
     private Button _button;
 
@@ -38,6 +40,11 @@ public class SceneTransitionButton : MonoBehaviour
         }
     }
 
+    public void SetLevelNumber(int level)
+    {
+        levelNumber = Mathf.Max(1, level);
+    }
+
     public void HandleClick()
     {
         var mgr = GameDataManager.Instance;
@@ -45,20 +52,12 @@ public class SceneTransitionButton : MonoBehaviour
 
         if (targetScene == TargetScene.HomeScene)
         {
+            if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.UI_Click);
             mgr.LoadHomeViaPrepareScene();
             return;
         }
 
-        if (staminaCost > 0 && Application.isPlaying && CurrencyManager.HasInstance)
-        {
-            if (!CurrencyManager.Instance.TrySpendStaminaForStage(staminaCost))
-            {
-                transform.DOKill();
-                transform.DOShakePosition(0.25f, new Vector3(10f, 0f, 0f), 14);
-                return;
-            }
-        }
-
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.UI_Home_Play);
         mgr.LoadMainScene(levelNumber);
     }
 }

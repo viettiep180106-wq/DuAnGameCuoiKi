@@ -10,6 +10,9 @@ GameObject:
   m_Component:
   - component: {fileID: 2496618723364367727}
   - component: {fileID: 8230263134757894035}
+  - component: {fileID: 7117657876431200974}
+  - component: {fileID: 2828177767407720219}
+  - component: {fileID: 3018061854030380964}
   m_Layer: 0
   m_Name: GameDataManager
   m_TagString: Untagged
@@ -50,6 +53,8 @@ MonoBehaviour:
   dialogueDatabase: {fileID: 11400000, guid: 3d10c7e7372bcde4c8afa130df77e00f, type: 2}
   enemyDatabase: {fileID: 11400000, guid: 5fb586074e8613a45af69a940f66abd1, type: 2}
   defaultPlayerData: {fileID: 11400000, guid: 09e2d1d222bc5f147b2a20eede9e4781, type: 2}
+  chapterDatabase: {fileID: 11400000, guid: 7826ebf89d051514b9fac03ee99eb143, type: 2}
+  avatarDatabase: {fileID: 11400000, guid: 7acc81a7c52071e40b0ad752f1923e02, type: 2}
   bannerFont: {fileID: 11400000, guid: 4d8e6acac410c1b4287ee5eb3930ea06, type: 2}
   skillContainerPrefab: {fileID: 2000000000000000001, guid: 58e92cb1f04369a4c84a8677c7704b2a, type: 3}
   enemyProjectilePrefab: {fileID: 7650939085847864197, guid: dc7ef62635ee62d4ca78db4bdaf0b485, type: 3}
@@ -93,5 +98,54 @@ MonoBehaviour:
   woodBossesAtlas: {fileID: 2800000, guid: 954916f25bc84b02bdf5543c6102465a, type: 3}
   enemyStatusAtlas: {fileID: 2800000, guid: 10bbc8abfbecb5b469594ad3a74a23e0, type: 3}
   enemyStatusBurnShader: {fileID: 4800000, guid: df2e00b5b37476d4baaebcc48fbea998, type: 3}
+  prepareSceneName: PrepareScene
   homeSceneName: HomeScene
   mainSceneName: MainScene
+--- !u!114 &7117657876431200974
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4274777926167029741}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8dcb1cd401a3e394cb02ca70832538a6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CurrencyManager
+  defaultMaxStamina: 30
+  staminaRegenIntervalSeconds: 300
+  enableStaminaRegen: 0
+  autoRegenInUpdate: 0
+--- !u!114 &2828177767407720219
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4274777926167029741}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23bd83c3bc4a01e49aa8a3ff8f009c67, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerProfileManager
+  avatarDatabase: {fileID: 11400000, guid: 7acc81a7c52071e40b0ad752f1923e02, type: 2}
+--- !u!114 &3018061854030380964
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4274777926167029741}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 696eeca2a73e7b44d9915ce86cb7c170, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioManager
+  soundBank: {fileID: 11400000, guid: 593ff179f0674f64e9d4f255bd8b99b9, type: 2}
+  audioMixer: {fileID: 0}
+  bgmMixerGroup: {fileID: 0}
+  sfxMixerGroup: {fileID: 0}
+  sfxPoolSize: 12
+  defaultBgmCrossfadeSeconds: 0.85
+  autoPlaySceneBgm: 1

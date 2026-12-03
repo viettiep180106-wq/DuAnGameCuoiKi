@@ -6,9 +6,10 @@ using System;
 /// </summary>
 public enum CurrencyType
 {
-    Gold = 0,     // Vàng - nâng cấp nhân vật, trang phục, đổi vật phẩm
-    Gem = 1,      // Ngọc / Kim cương - quay Gacha, mua Pet, mở Skill Stone
-    Stamina = 2   // Thể lực - tiêu hao khi xuất phát vào ải (5 Thể lực/lượt)
+    Gold = 0,        // Vàng - nâng cấp nhân vật, trang phục, đổi vật phẩm
+    Gem = 1,         // Ngọc / Kim cương - quay Gacha, mua Pet, mở Skill Stone
+    EnergyStone = 2, // Đá Năng Lượng - dùng nâng cấp kỹ năng đá (09_DaKyNang) & quy đổi trong Shop
+    Stamina = 2      // Alias giữ tương thích save & API cũ
 }
 
 [Serializable]
@@ -32,7 +33,9 @@ public struct LevelRewardBundle
     public bool isFirstClear;
     public int gold;
     public int gem;
-    public int stamina;
+    public int stamina; // Lưu trữ Đá Năng Lượng (giữ tên trường để tương thích JSON save)
+
+    public int EnergyStone => stamina;
 
     public bool HasAnyReward => gold > 0 || gem > 0 || stamina > 0;
 
@@ -42,7 +45,7 @@ public struct LevelRewardBundle
         {
             CurrencyType.Gold => gold,
             CurrencyType.Gem => gem,
-            CurrencyType.Stamina => stamina,
+            CurrencyType.EnergyStone => stamina,
             _ => 0
         };
     }
@@ -58,7 +61,7 @@ public struct LevelRewardBundle
         int idx = 0;
         if (includeZero || gold > 0) items[idx++] = new CurrencyRewardItem(CurrencyType.Gold, gold);
         if (includeZero || gem > 0) items[idx++] = new CurrencyRewardItem(CurrencyType.Gem, gem);
-        if (includeZero || stamina > 0) items[idx++] = new CurrencyRewardItem(CurrencyType.Stamina, stamina);
+        if (includeZero || stamina > 0) items[idx++] = new CurrencyRewardItem(CurrencyType.EnergyStone, stamina);
         return items;
     }
 }

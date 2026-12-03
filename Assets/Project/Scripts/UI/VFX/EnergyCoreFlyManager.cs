@@ -141,6 +141,7 @@ public class EnergyCoreFlyManager : MonoBehaviour
         int myGeneration = _generation;
 
         _pendingFlyingEnergy += totalEnergy;
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Energy_Fly);
 
         for (int i = 0; i < visualCount; i++)
         {
@@ -335,6 +336,7 @@ public class EnergyCoreFlyManager : MonoBehaviour
             if (Player.Instance != null)
             {
                 Player.Instance.AddEnergy(rewardAmount);
+                if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Energy_Collect);
             }
 
             if (PlayerStatsUI.Instance != null)

@@ -104,6 +104,7 @@ public class CombatTurnManager : MonoBehaviour
         HighlightSkipTurnButton(false);
         CheckAndHandleEnergyDepletion();
 
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Turn_Player);
         OnPlayerTurnStarted?.Invoke();
     }
 
@@ -162,6 +163,7 @@ public class CombatTurnManager : MonoBehaviour
     {
         if (!CanPlayerAffordNextMatch())
         {
+            if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Board_Depleted_Alert);
             if (BoardController.instance != null)
             {
                 BoardController.instance.LockBoardInteractions();
@@ -225,6 +227,7 @@ public class CombatTurnManager : MonoBehaviour
     public void StartEnemyTurn()
     {
         SetState(CombatTurnState.EnemyTurn);
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Turn_Enemy);
         OnEnemyTurnStarted?.Invoke();
 
         if (_enemyTurnCoroutine != null)
@@ -348,6 +351,7 @@ public class CombatTurnManager : MonoBehaviour
         }
 
         SetState(CombatTurnState.PlayerTurn);
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Turn_Player);
 
         // Hiển thị Banner Đỏ chuyển Round và thông báo lượt người chơi từ Round 2 trở đi (chỉ chạy trong PlayMode)
         if (_currentRound >= 2 && Application.isPlaying && RoundNotificationBannerUI.Instance != null)
@@ -363,6 +367,7 @@ public class CombatTurnManager : MonoBehaviour
         HighlightSkipTurnButton(false);
         CheckAndHandleEnergyDepletion();
 
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Turn_Player);
         OnPlayerTurnStarted?.Invoke();
     }
 

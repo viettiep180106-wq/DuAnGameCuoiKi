@@ -27,6 +27,10 @@ public class EnemyController : MonoBehaviour
         if (enemy != null && !_deadEnemiesInWave.Contains(enemy))
         {
             _deadEnemiesInWave.Add(enemy);
+            if (AudioManager.HasInstance)
+            {
+                AudioManager.Instance.PlaySfx(enemy.IsFinalBoss || enemy.isBoss ? AudioId.Boss_Die : AudioId.Enemy_Die);
+            }
         }
     }
 
