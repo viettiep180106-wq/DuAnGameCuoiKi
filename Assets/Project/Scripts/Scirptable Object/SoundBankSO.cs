@@ -10,8 +10,21 @@ public class SoundEntry
     [Range(0f, 1.5f)] public float volume = 1f;
     public Vector2 pitchRange = new Vector2(1f, 1f);
     [Min(0f)] public float minIntervalSeconds = 0.04f;
+    [Tooltip("0 = phát hết độ dài clip; > 0 để tự cắt & fade các clip dài từ Pixabay/FMOD")]
+    [Min(0f)] public float maxDurationSeconds = 0f;
+    [Min(0f)] public float fadeOutSeconds = 0.08f;
     public bool isBgm = false;
     public bool loop = false;
+
+    public bool HasValidClip()
+    {
+        if (clips == null || clips.Length == 0) return false;
+        for (int i = 0; i < clips.Length; i++)
+        {
+            if (clips[i] != null) return true;
+        }
+        return false;
+    }
 
     public AudioClip PickRandomClip()
     {
@@ -102,6 +115,11 @@ public class SoundBankSO : ScriptableObject
             bool isBgm = id == AudioId.BGM_Home || id == AudioId.BGM_Combat_Normal ||
                          id == AudioId.BGM_Combat_Boss || id == AudioId.BGM_Discovery;
             bool isJingle = id == AudioId.Jingle_Win || id == AudioId.Jingle_Lose;
+            bool isMatchStone = id == AudioId.Stone_Match_Fire || id == AudioId.Stone_Match_Ice ||
+                                id == AudioId.Stone_Match_Metal || id == AudioId.Stone_Match_Wood ||
+                                id == AudioId.Stone_Match_Earth;
+
+            float interval = isBgm ? 0f : (id == AudioId.Skill_Ice_Break ? 0.12f : (isMatchStone ? 0.06f : 0.04f));
 
             entries.Add(new SoundEntry
             {
@@ -109,7 +127,9 @@ public class SoundBankSO : ScriptableObject
                 clips = Array.Empty<AudioClip>(),
                 volume = 1f,
                 pitchRange = (isBgm || isJingle) ? Vector2.one : new Vector2(0.96f, 1.04f),
-                minIntervalSeconds = isBgm ? 0f : 0.04f,
+                minIntervalSeconds = interval,
+                maxDurationSeconds = 0f,
+                fadeOutSeconds = 0.08f,
                 isBgm = isBgm,
                 loop = isBgm
             });

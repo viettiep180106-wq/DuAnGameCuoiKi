@@ -400,14 +400,15 @@ public class SkillPassiveManager : MonoBehaviour
                 {
                     AudioId sfxId = stoneType switch
                     {
-                        TypeStone.Fire => AudioId.Skill_Fire,
-                        TypeStone.Ice => AudioId.Skill_Ice,
-                        TypeStone.Light => AudioId.Skill_Metal,
+                        TypeStone.Ice or TypeStone.Water => AudioId.Skill_Ice,
                         TypeStone.Wood => AudioId.Skill_Wood,
-                        TypeStone.Earth => AudioId.Skill_Earth,
+                        // Skill_Fire phát lúc nổ trong SkillFire.Explode(); Skill_Earth lúc rơi đất; Skill_Metal tại Player.AddShield
                         _ => AudioId.None
                     };
-                    AudioManager.Instance.PlaySfx(sfxId);
+                    if (sfxId != AudioId.None)
+                    {
+                        AudioManager.Instance.PlaySfx(sfxId);
+                    }
                 }
                 SkillPassive skill = skillObj.GetComponent<SkillPassive>();
                 if (skill != null)

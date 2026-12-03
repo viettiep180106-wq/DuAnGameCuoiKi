@@ -102,6 +102,7 @@ public class SkillEarth : SkillPassive
         fall.OnComplete(() =>
         {
             // Rung chấn mặt đất (khóa trục Z để không rung làm lệch camera frustum)
+            if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Skill_Earth);
             TriggerCameraShake(0.25f, new Vector3(0.35f, 0.35f, 0f), 14);
             if (fallingVisual)
             {

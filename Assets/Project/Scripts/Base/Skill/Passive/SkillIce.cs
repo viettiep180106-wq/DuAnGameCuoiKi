@@ -217,6 +217,7 @@ public class SkillIce : SkillPassive
 
         var (rawDmg, isCrit) = CalculateDamage(dmgRatio);
         enemy.TakeDamage(rawDmg, isCrit, GetElementType());
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Skill_Ice_Break);
         if (useDefaultVfx)
             EnemyBase.SpawnSkillVFX(position, ElementType.Water);
         TriggerCameraShake(0.12f, new Vector3(0.22f, 0.22f, 0f), 10);

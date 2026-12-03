@@ -293,6 +293,80 @@ public class HomeProgressionAndAudioTests
         Assert.AreEqual(9, mgr.EnergyStone);
     }
 
+    [Test]
+    public void OptionBAudioUpgrades_ResolveElementsAndPopulateNewAudioIds()
+    {
+        Assert.AreEqual(AudioId.Stone_Match_Fire, BoardController.ResolveElementMatchAudioId(TypeStone.Fire));
+        Assert.AreEqual(AudioId.Stone_Match_Ice, BoardController.ResolveElementMatchAudioId(TypeStone.Ice));
+        Assert.AreEqual(AudioId.Stone_Match_Ice, BoardController.ResolveElementMatchAudioId(TypeStone.Water));
+        Assert.AreEqual(AudioId.Stone_Match_Earth, BoardController.ResolveElementMatchAudioId(TypeStone.Earth));
+        Assert.AreEqual(AudioId.Stone_Match_Wood, BoardController.ResolveElementMatchAudioId(TypeStone.Wood));
+        Assert.AreEqual(AudioId.Stone_Match_Metal, BoardController.ResolveElementMatchAudioId(TypeStone.Light));
+        Assert.AreEqual(AudioId.Stone_Match_Metal, BoardController.ResolveElementMatchAudioId(TypeStone.Wind));
+
+        SoundBankSO bank = CreateScriptableObject<SoundBankSO>();
+        bank.PopulateMissingAudioIds();
+
+        Assert.IsTrue(bank.TryGetEntry(AudioId.Stone_Match_Fire, out SoundEntry fireMatch));
+        Assert.AreEqual(0.06f, fireMatch.minIntervalSeconds, 0.001f);
+        Assert.IsTrue(bank.TryGetEntry(AudioId.Skill_Ice_Break, out SoundEntry iceBreak));
+        Assert.AreEqual(0.12f, iceBreak.minIntervalSeconds, 0.001f);
+        Assert.IsTrue(bank.TryGetEntry(AudioId.Player_Shield_Block, out _));
+
+        AudioClip testClip = AudioClip.Create("TestUnitClip", 4410, 1, 44100, false);
+        _cleanupObjects.Add(testClip);
+        fireMatch.clips = new[] { testClip };
+
+        GameObject audioGo = CreateGameObject("AudioOptionBHost");
+        AudioManager audioMgr = audioGo.AddComponent<AudioManager>();
+        audioMgr.ConfigureForTest(bank, null);
+
+        Assert.IsTrue(audioMgr.HasClip(AudioId.Stone_Match_Fire));
+        Assert.IsFalse(audioMgr.HasClip(AudioId.Stone_Match_Ice));
+
+        Assert.DoesNotThrow(() =>
+        {
+            audioMgr.PlayStinger(AudioId.Jingle_Win);
+            audioMgr.StopStingers(0f);
+        });
+    }
+
+    [Test]
+    public void ProjectSoundBankAsset_HasAllPixabayMappedAudioIdsAndClips()
+    {
+        SoundBankSO projectBank = Resources.Load<SoundBankSO>(AudioManager.SoundBankResourcePath);
+        Assert.IsNotNull(projectBank, "SoundBank.asset phải tồn tại trong Resources/Database/SoundBank.");
+        projectBank.RebuildLookup();
+
+        AudioId[] expectedMappedIds =
+        {
+            AudioId.BGM_Home, AudioId.BGM_Combat_Normal, AudioId.BGM_Combat_Boss, AudioId.BGM_Discovery,
+            AudioId.Jingle_Win, AudioId.Jingle_Lose,
+            AudioId.UI_Click, AudioId.UI_Home_Play, AudioId.UI_Popup_Open, AudioId.UI_Popup_Close,
+            AudioId.UI_Bar_Switch, AudioId.UI_SubTab_Switch, AudioId.Stone_Select, AudioId.Stone_Swap,
+            AudioId.Stone_Match_Pop,
+            AudioId.Stone_Match_Fire, AudioId.Stone_Match_Ice, AudioId.Stone_Match_Metal,
+            AudioId.Stone_Match_Wood, AudioId.Stone_Match_Earth,
+            AudioId.Skill_Fire, AudioId.Skill_Ice, AudioId.Skill_Ice_Break,
+            AudioId.Skill_Earth, AudioId.Skill_Metal, AudioId.Skill_Wood, AudioId.Player_Heal,
+            AudioId.Player_Shield_Block
+        };
+
+        for (int i = 0; i < expectedMappedIds.Length; i++)
+        {
+            AudioId id = expectedMappedIds[i];
+            Assert.IsTrue(projectBank.TryGetEntry(id, out SoundEntry entry), $"Thiếu entry {id} trong SoundBank.asset.");
+            Assert.IsTrue(entry.HasValidClip(), $"AudioId {id} chưa được gắn AudioClip.");
+            AudioClip picked = entry.PickRandomClip();
+            Assert.IsNotNull(picked);
+            Assert.Greater(picked.length, 0f, $"AudioClip của {id} có thời lượng bằng 0.");
+        }
+
+        Assert.IsTrue(projectBank.TryGetEntry(AudioId.Stone_Match_Fire, out SoundEntry fireEntry));
+        Assert.AreEqual(2, fireEntry.clips.Length, "Stone_Match_Fire cần có đủ 2 biến thể cắt từ clip lửa.");
+        Assert.Greater(fireEntry.maxDurationSeconds, 0f, "Stone_Match_Fire cần giới hạn thời lượng phát gọn cho Match-3.");
+    }
+
     private void CreateTabNode(
         Transform barParent,
         Transform pageParent,

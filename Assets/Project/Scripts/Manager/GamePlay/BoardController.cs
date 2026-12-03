@@ -35,6 +35,7 @@ public class BoardController : MonoBehaviour
     private readonly List<TypeStone> _targetCandidatesBuffer = new List<TypeStone>(8);
     private readonly List<TypeStone> _remainCandidatesBuffer = new List<TypeStone>(8);
     private readonly List<StoneBase> _unlockedStonesBuffer = new List<StoneBase>(36);
+    private readonly List<AudioId> _matchedAudioTypesBuffer = new List<AudioId>(8);
 
     private readonly TypeStone[] defaultElements = new TypeStone[] 
     { 
@@ -638,10 +639,7 @@ public class BoardController : MonoBehaviour
         }
 
         int totalMatchedStones = listMatch.Count;
-        if (AudioManager.HasInstance)
-        {
-            AudioManager.Instance.PlaySfx(AudioId.Stone_Match_Pop, 1f, isCascade ? 1.12f : 1.0f);
-        }
+        PlayMatchedElementAudio(listMatch, isCascade);
         _pendingMatchBatchBuffer.Clear();
         if (SkillPassiveManager.instance != null)
         {
@@ -942,6 +940,56 @@ public class BoardController : MonoBehaviour
             {
                 onComplete?.Invoke();
             });
+        }
+    }
+
+    public static AudioId ResolveElementMatchAudioId(TypeStone stoneType)
+    {
+        return stoneType switch
+        {
+            TypeStone.Fire => AudioId.Stone_Match_Fire,
+            TypeStone.Ice or TypeStone.Water => AudioId.Stone_Match_Ice,
+            TypeStone.Earth => AudioId.Stone_Match_Earth,
+            TypeStone.Wood => AudioId.Stone_Match_Wood,
+            TypeStone.Light or TypeStone.Wind or TypeStone.Thunder => AudioId.Stone_Match_Metal,
+            _ => AudioId.Stone_Match_Pop
+        };
+    }
+
+    private void PlayMatchedElementAudio(HashSet<Vector2Int> listMatch, bool isCascade)
+    {
+        if (!AudioManager.HasInstance || listMatch == null || listMatch.Count == 0 || grid == null) return;
+
+        float pitch = isCascade ? 1.12f : 1.0f;
+        _matchedAudioTypesBuffer.Clear();
+
+        foreach (Vector2Int pos in listMatch)
+        {
+            if (pos.x < 0 || pos.x >= grid.Count || pos.y < 0 || pos.y >= grid[pos.x].Count) continue;
+            StoneBase stone = grid[pos.x][pos.y].GetStone();
+            if (stone == null) continue;
+
+            AudioId elemSfx = ResolveElementMatchAudioId(stone.nameStone);
+            if (!_matchedAudioTypesBuffer.Contains(elemSfx))
+            {
+                _matchedAudioTypesBuffer.Add(elemSfx);
+            }
+        }
+
+        bool playedSpecific = false;
+        for (int i = 0; i < _matchedAudioTypesBuffer.Count; i++)
+        {
+            AudioId id = _matchedAudioTypesBuffer[i];
+            if (AudioManager.Instance.HasClip(id))
+            {
+                AudioManager.Instance.PlaySfx(id, 1f, pitch);
+                playedSpecific = true;
+            }
+        }
+
+        if (!playedSpecific)
+        {
+            AudioManager.Instance.PlaySfx(AudioId.Stone_Match_Pop, 1f, pitch);
         }
     }
 

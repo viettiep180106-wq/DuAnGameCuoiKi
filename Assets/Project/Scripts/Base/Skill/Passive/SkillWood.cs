@@ -35,9 +35,9 @@ public class SkillWood : SkillPassive
         int tier = Mathf.Max(1, (int)(skillValue / 3f));
         player.WoodArmorTier = Mathf.Max(player.WoodArmorTier, tier);
 
-        // Kích hoạt hồi máu tức thời tượng trưng cho sinh lực phục hồi (Player.Heal sẽ tự động hiển thị số máu hồi phục)
+        // Kích hoạt hồi máu tức thời; Skill_Wood đã phát khi kích hoạt Passive nên tắt Player_Heal trùng frame
         float directHeal = player.MaxHealth * (0.04f * tier);
-        player.Heal(directHeal);
+        player.Heal(directHeal, false);
 
         if (player.TryPlayWoodArmorVisual(WoodArmorVisual.Kind.Activate))
         {

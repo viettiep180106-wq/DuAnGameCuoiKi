@@ -42,8 +42,19 @@ public class AudioManager : MonoBehaviour
     private float _bgmOutgoingEntryVolume = 1f;
     private bool _isCrossfading;
 
+    private struct TimedSfxPlayback
+    {
+        public AudioSource source;
+        public float elapsed;
+        public float maxDuration;
+        public float fadeOutSeconds;
+        public float baseVolume;
+    }
+
     private readonly List<AudioSource> _sfxPool = new List<AudioSource>(16);
+    private readonly List<TimedSfxPlayback> _timedSfx = new List<TimedSfxPlayback>(8);
     private int _sfxNextIndex;
+    private AudioSource _activeStingerSource;
     private readonly Dictionary<AudioId, float> _lastPlayedTime = new Dictionary<AudioId, float>(64);
 
     private float _bgmVolume = 0.8f;
@@ -196,6 +207,12 @@ public class AudioManager : MonoBehaviour
 
     private void Update()
     {
+        UpdateBgmCrossfade();
+        UpdateTimedSfx();
+    }
+
+    private void UpdateBgmCrossfade()
+    {
         if (!_isCrossfading || _bgmSourceA == null || _bgmSourceB == null) return;
 
         _bgmFadeElapsed += Time.unscaledDeltaTime;
@@ -213,6 +230,39 @@ public class AudioManager : MonoBehaviour
             outgoing.Stop();
             outgoing.clip = null;
             _isCrossfading = false;
+        }
+    }
+
+    private void UpdateTimedSfx()
+    {
+        for (int i = _timedSfx.Count - 1; i >= 0; i--)
+        {
+            TimedSfxPlayback item = _timedSfx[i];
+            if (item.source == null || !item.source.isPlaying)
+            {
+                _timedSfx.RemoveAt(i);
+                continue;
+            }
+
+            item.elapsed += Time.unscaledDeltaTime;
+            float fade = Mathf.Clamp(item.fadeOutSeconds, 0f, item.maxDuration);
+            float fadeStart = Mathf.Max(0f, item.maxDuration - fade);
+
+            if (item.elapsed >= item.maxDuration)
+            {
+                item.source.Stop();
+                item.source.clip = null;
+                _timedSfx.RemoveAt(i);
+                continue;
+            }
+
+            if (fade > 0.001f && item.elapsed >= fadeStart)
+            {
+                float t = Mathf.Clamp01((item.elapsed - fadeStart) / fade);
+                item.source.volume = Mathf.Lerp(item.baseVolume, 0f, t);
+            }
+
+            _timedSfx[i] = item;
         }
     }
 
@@ -333,7 +383,41 @@ public class AudioManager : MonoBehaviour
         _isCrossfading = false;
     }
 
+    public bool HasClip(AudioId id)
+    {
+        return id != AudioId.None && soundBank != null && soundBank.TryGetEntry(id, out SoundEntry entry) && entry.HasValidClip();
+    }
+
     public void PlaySfx(AudioId id, float volumeMultiplier = 1f, float pitchOverride = -1f)
+    {
+        PlaySfxInternal(id, volumeMultiplier, pitchOverride, trackAsStinger: false);
+    }
+
+    public void PlayStinger(AudioId id, bool stopBgm = true)
+    {
+        if (stopBgm) StopBgm(0.15f);
+        StopStingers();
+        PlaySfxInternal(id, 1f, -1f, trackAsStinger: true);
+    }
+
+    public void StopStingers(float fadeOutSeconds = 0.15f)
+    {
+        if (_activeStingerSource == null) return;
+
+        if (fadeOutSeconds <= 0.01f || !_activeStingerSource.isPlaying)
+        {
+            ClearTimedEntry(_activeStingerSource);
+            _activeStingerSource.Stop();
+            _activeStingerSource.clip = null;
+            _activeStingerSource = null;
+            return;
+        }
+
+        RegisterTimedSfx(_activeStingerSource, fadeOutSeconds, fadeOutSeconds, _activeStingerSource.volume);
+        _activeStingerSource = null;
+    }
+
+    private void PlaySfxInternal(AudioId id, float volumeMultiplier, float pitchOverride, bool trackAsStinger)
     {
         if (id == AudioId.None || soundBank == null) return;
         if (!soundBank.TryGetEntry(id, out SoundEntry entry)) return;
@@ -353,18 +437,48 @@ public class AudioManager : MonoBehaviour
         AudioSource src = AcquireSfxSource();
         if (src == null) return;
 
+        ClearTimedEntry(src);
         float sfxScale = audioMixer != null ? 1f : _sfxVolume;
+        float finalVolume = Mathf.Clamp01(entry.volume * Mathf.Max(0f, volumeMultiplier) * sfxScale);
+
         src.clip = clip;
         src.pitch = entry.PickPitch(pitchOverride);
-        src.volume = Mathf.Clamp01(entry.volume * Mathf.Max(0f, volumeMultiplier) * sfxScale);
+        src.volume = finalVolume;
         src.loop = false;
         src.Play();
+
+        if (trackAsStinger)
+        {
+            _activeStingerSource = src;
+        }
+        if (entry.maxDurationSeconds > 0.01f)
+        {
+            RegisterTimedSfx(src, entry.maxDurationSeconds, entry.fadeOutSeconds, finalVolume);
+        }
     }
 
-    public void PlayStinger(AudioId id, bool stopBgm = true)
+    private void RegisterTimedSfx(AudioSource source, float maxDuration, float fadeOut, float baseVolume)
     {
-        if (stopBgm) StopBgm(0.15f);
-        PlaySfx(id);
+        ClearTimedEntry(source);
+        _timedSfx.Add(new TimedSfxPlayback
+        {
+            source = source,
+            elapsed = 0f,
+            maxDuration = maxDuration,
+            fadeOutSeconds = Mathf.Clamp(fadeOut, 0f, maxDuration),
+            baseVolume = baseVolume
+        });
+    }
+
+    private void ClearTimedEntry(AudioSource source)
+    {
+        for (int i = _timedSfx.Count - 1; i >= 0; i--)
+        {
+            if (_timedSfx[i].source == source)
+            {
+                _timedSfx.RemoveAt(i);
+            }
+        }
     }
 
     private AudioSource AcquireSfxSource()

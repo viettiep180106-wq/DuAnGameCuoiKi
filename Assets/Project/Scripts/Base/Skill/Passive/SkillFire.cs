@@ -87,6 +87,7 @@ public class SkillFire : SkillPassive
 
     private void Explode(EnemyBase directTarget)
     {
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Skill_Fire);
         int tier = Mathf.Max(1, (int)(skillValue / 3f));
 
         float mainDmgRatio = tier switch

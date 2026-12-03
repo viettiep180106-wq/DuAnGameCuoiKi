@@ -279,6 +279,11 @@ public class Player : BaseCharacter
 
     public void Heal(float amount)
     {
+        Heal(amount, true);
+    }
+
+    public void Heal(float amount, bool playSfx)
+    {
         // Tier 2 Mộc Giáp Hồi Sinh: Tăng 15% lượng hồi máu nhận vào
         if (WoodArmorTier >= 2)
         {
@@ -286,7 +291,7 @@ public class Player : BaseCharacter
         }
 
         HP = Mathf.Min(HP + amount, MaxHP);
-        if (amount > 0 && AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Player_Heal);
+        if (playSfx && amount > 0 && AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Player_Heal);
         UpdateHPUI(MaxHP > 0 ? HP / MaxHP : 1f);
         OnStatsUpdated?.Invoke();
 
@@ -501,7 +506,7 @@ public class Player : BaseCharacter
                 metalShieldVisual.PlayImpact(CurrentShield <= 0f);
             if (AudioManager.HasInstance && absorbed > 0)
             {
-                AudioManager.Instance.PlaySfx(CurrentShield <= 0f ? AudioId.Shield_Break : AudioId.Shield_Block);
+                AudioManager.Instance.PlaySfx(CurrentShield <= 0f ? AudioId.Shield_Break : AudioId.Player_Shield_Block);
             }
 
             if (DamageTextManager.Instance != null && absorbed > 0)

@@ -197,21 +197,17 @@ public class WinPopupUI : EndGamePopupBase
     public void GoToNextLevel()
     {
         Time.timeScale = 1f;
+        if (AudioManager.HasInstance)
+        {
+            AudioManager.Instance.StopStingers();
+            AudioManager.Instance.PlaySfx(AudioId.UI_Click);
+        }
+
         int nextLevel = _currentLevel + 1;
         if (!HasNextLevelAsset(nextLevel))
         {
             ReturnToHome();
             return;
-        }
-
-        if (CurrencyManager.HasInstance)
-        {
-            // Nếu không đủ thể lực màn tiếp theo -> quay về Sảnh qua PrepareScene để hồi/xem tài nguyên
-            if (!CurrencyManager.Instance.TrySpendStaminaForStage(LevelRewardCalculator.DefaultStageStaminaCost))
-            {
-                ReturnToHome();
-                return;
-            }
         }
 
         HidePopup();

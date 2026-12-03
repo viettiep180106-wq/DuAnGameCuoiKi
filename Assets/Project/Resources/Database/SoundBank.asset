@@ -14,87 +14,123 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::SoundBankSO
   entries:
   - id: 1
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: df16b30c91f13d647b4eed11e438713c, type: 3}
+    volume: 0.72
     pitchRange: {x: 1, y: 1}
     minIntervalSeconds: 0
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 1
     loop: 1
   - id: 2
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: df16b30c91f13d647b4eed11e438713c, type: 3}
+    volume: 0.75
     pitchRange: {x: 1, y: 1}
     minIntervalSeconds: 0
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 1
     loop: 1
   - id: 3
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: df16b30c91f13d647b4eed11e438713c, type: 3}
+    volume: 0.8
     pitchRange: {x: 1, y: 1}
     minIntervalSeconds: 0
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 1
     loop: 1
   - id: 4
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: df16b30c91f13d647b4eed11e438713c, type: 3}
+    volume: 0.68
     pitchRange: {x: 1, y: 1}
     minIntervalSeconds: 0
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 1
     loop: 1
   - id: 10
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: 1f2a985c2b0cfdf4fa0b8313a5902eee, type: 3}
+    volume: 0.9
     pitchRange: {x: 1, y: 1}
-    minIntervalSeconds: 0.04
+    minIntervalSeconds: 0.1
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.25
     isBgm: 0
     loop: 0
   - id: 11
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: deeb67976209e71428a702508789f74e, type: 3}
+    volume: 0.9
     pitchRange: {x: 1, y: 1}
-    minIntervalSeconds: 0.04
+    minIntervalSeconds: 0.1
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.2
     isBgm: 0
     loop: 0
   - id: 100
-    clips: []
-    volume: 1
-    pitchRange: {x: 0.96, y: 1.04}
-    minIntervalSeconds: 0.04
+    clips:
+    - {fileID: 8300000, guid: e6a0ad13c3a5f764a896ac0e4f9b5130, type: 3}
+    volume: 0.88
+    pitchRange: {x: 0.97, y: 1.03}
+    minIntervalSeconds: 0.03
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.02
     isBgm: 0
     loop: 0
   - id: 101
-    clips: []
-    volume: 1
-    pitchRange: {x: 0.96, y: 1.04}
-    minIntervalSeconds: 0.04
+    clips:
+    - {fileID: 8300000, guid: f368a16ef15ed4f4f90f7b54d7a00494, type: 3}
+    volume: 0.86
+    pitchRange: {x: 0.98, y: 1.04}
+    minIntervalSeconds: 0.03
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.02
     isBgm: 0
     loop: 0
   - id: 102
-    clips: []
-    volume: 1
-    pitchRange: {x: 0.96, y: 1.04}
-    minIntervalSeconds: 0.04
+    clips:
+    - {fileID: 8300000, guid: f368a16ef15ed4f4f90f7b54d7a00494, type: 3}
+    volume: 0.82
+    pitchRange: {x: 1.02, y: 1.08}
+    minIntervalSeconds: 0.03
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.02
     isBgm: 0
     loop: 0
   - id: 103
-    clips: []
-    volume: 1
-    pitchRange: {x: 0.96, y: 1.04}
-    minIntervalSeconds: 0.04
+    clips:
+    - {fileID: 8300000, guid: e6a0ad13c3a5f764a896ac0e4f9b5130, type: 3}
+    volume: 0.95
+    pitchRange: {x: 0.98, y: 1.02}
+    minIntervalSeconds: 0.05
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.02
     isBgm: 0
     loop: 0
   - id: 104
-    clips: []
-    volume: 1
-    pitchRange: {x: 0.96, y: 1.04}
+    clips:
+    - {fileID: 8300000, guid: e6a0ad13c3a5f764a896ac0e4f9b5130, type: 3}
+    volume: 0.84
+    pitchRange: {x: 1.02, y: 1.06}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.02
     isBgm: 0
     loop: 0
   - id: 105
-    clips: []
-    volume: 1
-    pitchRange: {x: 0.96, y: 1.04}
+    clips:
+    - {fileID: 8300000, guid: e6a0ad13c3a5f764a896ac0e4f9b5130, type: 3}
+    volume: 0.82
+    pitchRange: {x: 0.93, y: 0.97}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.02
     isBgm: 0
     loop: 0
   - id: 106
@@ -102,6 +138,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 110
@@ -109,6 +147,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 111
@@ -116,6 +156,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 112
@@ -123,6 +165,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 113
@@ -130,6 +174,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 200
@@ -137,6 +183,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 201
@@ -144,20 +192,28 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 202
-    clips: []
-    volume: 1
-    pitchRange: {x: 0.96, y: 1.04}
-    minIntervalSeconds: 0.04
+    clips:
+    - {fileID: 8300000, guid: f368a16ef15ed4f4f90f7b54d7a00494, type: 3}
+    volume: 0.72
+    pitchRange: {x: 1.05, y: 1.12}
+    minIntervalSeconds: 0.02
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.02
     isBgm: 0
     loop: 0
   - id: 203
-    clips: []
-    volume: 1
-    pitchRange: {x: 0.96, y: 1.04}
-    minIntervalSeconds: 0.04
+    clips:
+    - {fileID: 8300000, guid: f368a16ef15ed4f4f90f7b54d7a00494, type: 3}
+    volume: 0.8
+    pitchRange: {x: 0.95, y: 1.03}
+    minIntervalSeconds: 0.03
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.02
     isBgm: 0
     loop: 0
   - id: 204
@@ -165,13 +221,18 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 205
-    clips: []
-    volume: 1
-    pitchRange: {x: 0.96, y: 1.04}
-    minIntervalSeconds: 0.04
+    clips:
+    - {fileID: 8300000, guid: f368a16ef15ed4f4f90f7b54d7a00494, type: 3}
+    volume: 0.75
+    pitchRange: {x: 0.94, y: 1.06}
+    minIntervalSeconds: 0.05
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.02
     isBgm: 0
     loop: 0
   - id: 206
@@ -179,6 +240,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 207
@@ -186,6 +249,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 208
@@ -193,6 +258,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 209
@@ -200,6 +267,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 210
@@ -207,6 +276,59 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
+    isBgm: 0
+    loop: 0
+  - id: 211
+    clips:
+    - {fileID: 8300000, guid: f203cddc629f6bd4582fe3761c2c7ea5, type: 3}
+    - {fileID: 8300000, guid: 583676b97a4c3d74a99722c14c36e170, type: 3}
+    volume: 0.85
+    pitchRange: {x: 0.95, y: 1.05}
+    minIntervalSeconds: 0.06
+    maxDurationSeconds: 0.72
+    fadeOutSeconds: 0.2
+    isBgm: 0
+    loop: 0
+  - id: 212
+    clips:
+    - {fileID: 8300000, guid: cbe69500afcf0ec45a35760b0adba82c, type: 3}
+    volume: 0.85
+    pitchRange: {x: 0.95, y: 1.05}
+    minIntervalSeconds: 0.06
+    maxDurationSeconds: 0.72
+    fadeOutSeconds: 0.2
+    isBgm: 0
+    loop: 0
+  - id: 213
+    clips:
+    - {fileID: 8300000, guid: c84ee17e8bc617d40b3d9635d390b07f, type: 3}
+    volume: 0.85
+    pitchRange: {x: 0.95, y: 1.05}
+    minIntervalSeconds: 0.06
+    maxDurationSeconds: 0.75
+    fadeOutSeconds: 0.22
+    isBgm: 0
+    loop: 0
+  - id: 214
+    clips:
+    - {fileID: 8300000, guid: 596183c0edbe45749b857b987f59def9, type: 3}
+    volume: 0.85
+    pitchRange: {x: 0.95, y: 1.05}
+    minIntervalSeconds: 0.06
+    maxDurationSeconds: 0.75
+    fadeOutSeconds: 0.22
+    isBgm: 0
+    loop: 0
+  - id: 215
+    clips:
+    - {fileID: 8300000, guid: 5707ffafb70ae0c4d82d4bc0259cd34f, type: 3}
+    volume: 0.85
+    pitchRange: {x: 0.95, y: 1.05}
+    minIntervalSeconds: 0.06
+    maxDurationSeconds: 0.75
+    fadeOutSeconds: 0.22
     isBgm: 0
     loop: 0
   - id: 300
@@ -214,6 +336,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 301
@@ -221,6 +345,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 302
@@ -228,6 +354,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 303
@@ -235,6 +363,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 304
@@ -242,41 +372,68 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 310
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: 63b1bf997998ae44cb5d3b49c50e8fb3, type: 3}
+    volume: 0.9
     pitchRange: {x: 0.96, y: 1.04}
-    minIntervalSeconds: 0.04
+    minIntervalSeconds: 0.08
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.15
     isBgm: 0
     loop: 0
   - id: 311
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: 04c0ed88fd8c4ce4798181650950473d, type: 3}
+    volume: 0.85
     pitchRange: {x: 0.96, y: 1.04}
-    minIntervalSeconds: 0.04
+    minIntervalSeconds: 0.08
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.15
     isBgm: 0
     loop: 0
   - id: 312
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: dbb7590adc2c1564caca228cf252887e, type: 3}
+    volume: 0.85
     pitchRange: {x: 0.96, y: 1.04}
-    minIntervalSeconds: 0.04
+    minIntervalSeconds: 0.06
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.12
     isBgm: 0
     loop: 0
   - id: 313
-    clips: []
-    volume: 1
+    clips:
+    - {fileID: 8300000, guid: f1d40622bc55a9e4697aa9ba6b87b34d, type: 3}
+    volume: 0.88
     pitchRange: {x: 0.96, y: 1.04}
-    minIntervalSeconds: 0.04
+    minIntervalSeconds: 0.08
+    maxDurationSeconds: 1.55
+    fadeOutSeconds: 0.35
     isBgm: 0
     loop: 0
   - id: 314
-    clips: []
-    volume: 1
-    pitchRange: {x: 0.96, y: 1.04}
-    minIntervalSeconds: 0.04
+    clips:
+    - {fileID: 8300000, guid: f4af4be32715c82498253e9815cb57e3, type: 3}
+    volume: 0.92
+    pitchRange: {x: 0.95, y: 1.03}
+    minIntervalSeconds: 0.08
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.15
+    isBgm: 0
+    loop: 0
+  - id: 315
+    clips:
+    - {fileID: 8300000, guid: 334d9c80eca834742af4d4767e164d5c, type: 3}
+    volume: 0.8
+    pitchRange: {x: 0.94, y: 1.08}
+    minIntervalSeconds: 0.14
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.12
     isBgm: 0
     loop: 0
   - id: 320
@@ -284,6 +441,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 321
@@ -291,6 +450,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 322
@@ -298,6 +459,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 323
@@ -305,6 +468,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 324
@@ -312,13 +477,28 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 325
-    clips: []
-    volume: 1
-    pitchRange: {x: 0.96, y: 1.04}
-    minIntervalSeconds: 0.04
+    clips:
+    - {fileID: 8300000, guid: f1d40622bc55a9e4697aa9ba6b87b34d, type: 3}
+    volume: 0.78
+    pitchRange: {x: 1.02, y: 1.08}
+    minIntervalSeconds: 0.1
+    maxDurationSeconds: 1.15
+    fadeOutSeconds: 0.3
+    isBgm: 0
+    loop: 0
+  - id: 326
+    clips:
+    - {fileID: 8300000, guid: 38fa362330defff4db5bd6cb30e23c69, type: 3}
+    volume: 0.88
+    pitchRange: {x: 0.95, y: 1.05}
+    minIntervalSeconds: 0.06
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.1
     isBgm: 0
     loop: 0
   - id: 330
@@ -326,6 +506,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 331
@@ -333,6 +515,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 332
@@ -340,6 +524,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 333
@@ -347,6 +533,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 334
@@ -354,6 +542,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 400
@@ -361,6 +551,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 401
@@ -368,6 +560,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 402
@@ -375,6 +569,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 410
@@ -382,6 +578,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 411
@@ -389,6 +587,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 412
@@ -396,6 +596,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 413
@@ -403,6 +605,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 414
@@ -410,6 +614,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 415
@@ -417,6 +623,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 416
@@ -424,6 +632,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 417
@@ -431,6 +641,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 418
@@ -438,6 +650,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 419
@@ -445,6 +659,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 420
@@ -452,6 +668,8 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
   - id: 421
@@ -459,5 +677,7 @@ MonoBehaviour:
     volume: 1
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0

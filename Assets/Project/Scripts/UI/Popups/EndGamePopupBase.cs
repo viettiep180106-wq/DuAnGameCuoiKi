@@ -115,7 +115,11 @@ public abstract class EndGamePopupBase : MonoBehaviour
     public virtual void ReturnToHome()
     {
         Time.timeScale = 1f;
-        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.UI_Click);
+        if (AudioManager.HasInstance)
+        {
+            AudioManager.Instance.StopStingers();
+            AudioManager.Instance.PlaySfx(AudioId.UI_Click);
+        }
         HidePopup();
 
         if (GameDataManager.HasInstance)
@@ -143,7 +147,11 @@ public abstract class EndGamePopupBase : MonoBehaviour
     public virtual void RestartLevel()
     {
         Time.timeScale = 1f;
-        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.UI_Click);
+        if (AudioManager.HasInstance)
+        {
+            AudioManager.Instance.StopStingers();
+            AudioManager.Instance.PlaySfx(AudioId.UI_Click);
+        }
         HidePopup();
 
         if (GameDataManager.HasInstance)
