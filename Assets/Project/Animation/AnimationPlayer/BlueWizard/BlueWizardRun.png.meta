@@ -1,12 +1,12 @@
 fileFormatVersion: 2
-guid: d36a13ac84cca274596bb0915691276e
+guid: 84a71cc9c1c18f24395004ebc37f1b7a
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
   serializedVersion: 13
   mipmaps:
     mipMapMode: 0
-    enableMipMap: 1
+    enableMipMap: 0
     sRGBTexture: 1
     linearTexture: 0
     fadeOut: 0
@@ -37,24 +37,24 @@ TextureImporter:
     filterMode: 1
     aniso: 1
     mipBias: 0
-    wrapU: 0
-    wrapV: 0
-    wrapW: 0
-  nPOTScale: 1
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
   lightmap: 0
   compressionQuality: 50
-  spriteMode: 0
+  spriteMode: 2
   spriteExtrude: 1
-  spriteMeshType: 1
+  spriteMeshType: 0
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 100
+  spritePixelsToUnits: 400
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
-  alphaIsTransparency: 0
+  alphaIsTransparency: 1
   spriteTessellationDetail: -1
-  textureType: 0
+  textureType: 8
   textureShape: 1
   singleChannelComponent: 0
   flipbookRows: 1
@@ -72,7 +72,7 @@ TextureImporter:
     maxTextureSize: 2048
     resizeAlgorithm: 0
     textureFormat: -1
-    textureCompression: 1
+    textureCompression: 0
     compressionQuality: 50
     crunchedCompression: 0
     allowsAlphaSplitting: 0
@@ -134,12 +134,100 @@ TextureImporter:
     forceMaximumCompressionQuality_BC6H_BC7: 0
   spriteSheet:
     serializedVersion: 2
-    sprites: []
+    sprites:
+    - serializedVersion: 2
+      name: BlueWizardRun_1
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 636
+        width: 620
+        height: 530
+      alignment: 9
+      pivot: {x: 0.5016129, y: 0.4773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: bdcb92ae82fefe54c8e66b544410db5a
+      internalID: 1472958047
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueWizardRun_2
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 636
+        width: 620
+        height: 530
+      alignment: 9
+      pivot: {x: 0.5016129, y: 0.4773585}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: f630a86c1b392e143a495f130f6e5194
+      internalID: 1139741509
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueWizardRun_3
+      rect:
+        serializedVersion: 2
+        x: 26
+        y: 47
+        width: 620
+        height: 532
+      alignment: 9
+      pivot: {x: 0.5016129, y: 0.4755639}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 984c7329840417f4b93d11b747d57ed8
+      internalID: 2143045998
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: BlueWizardRun_4
+      rect:
+        serializedVersion: 2
+        x: 697
+        y: 47
+        width: 620
+        height: 532
+      alignment: 9
+      pivot: {x: 0.5016129, y: 0.4755639}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b94dbbc89a99a6f4e9adee71d2768aa2
+      internalID: -1757536179
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
     outline: []
     customData: 
     physicsShape: []
     bones: []
-    spriteID: 
+    spriteID: a21a72b4a72926a4c97c2182cbd9d1df
     internalID: 0
     vertices: []
     indices: 
@@ -148,7 +236,11 @@ TextureImporter:
     secondaryTextures: []
     spriteCustomMetadata:
       entries: []
-    nameFileIdTable: {}
+    nameFileIdTable:
+      BlueWizardRun_1: 1472958047
+      BlueWizardRun_2: 1139741509
+      BlueWizardRun_3: 2143045998
+      BlueWizardRun_4: -1757536179
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

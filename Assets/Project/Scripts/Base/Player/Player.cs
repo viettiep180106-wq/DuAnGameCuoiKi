@@ -325,7 +325,7 @@ public class Player : BaseCharacter
     public void AlignToCombatPosition(float duration = 0f, Action onComplete = null)
     {
         if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-        if (spriteRenderer != null) spriteRenderer.flipX = true; // Sprite gốc quay trái -> flipX=true để quay mặt sang PHẢI về phía quái
+        if (spriteRenderer != null) spriteRenderer.flipX = false; // Pháp sư xanh quay phải trong sprite gốc.
         transform.localScale = new Vector3(Mathf.Abs(transform.localScale.x), transform.localScale.y, transform.localScale.z);
         if (duration > 0f)
         {
@@ -343,7 +343,7 @@ public class Player : BaseCharacter
     {
         ClearShield(); // Despawn khiên khi kết thúc wave / bước sang chế độ di chuyển
         if (spriteRenderer == null) spriteRenderer = GetComponentInChildren<SpriteRenderer>();
-        if (spriteRenderer != null) spriteRenderer.flipX = true; // Luôn quay mặt sang PHẢI theo hướng hành tiến
+        if (spriteRenderer != null) spriteRenderer.flipX = false;
         transform.localScale = new Vector3(Mathf.Abs(transform.localScale.x), transform.localScale.y, transform.localScale.z);
         if (duration > 0f)
         {

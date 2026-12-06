@@ -81,6 +81,10 @@ public class CombatCameraController : MonoBehaviour
     private CombatBackgroundScroller _cachedScroller;
     private SpriteRenderer _cachedBgRenderer;
     private SpriteRenderer _cachedBgCloneRenderer;
+    private MatchZoomSpotlight _matchSpotlight;
+    private SpriteRenderer _spotlightTarget;
+    private float _spotlightAmount;
+    private int _focusRevision;
 
     public bool IsZooming { get; private set; }
     public EnemyZoomScope ZoomScope => enemyZoomScope;
@@ -107,6 +111,7 @@ public class CombatCameraController : MonoBehaviour
     private void OnDestroy()
     {
         KillAllTweens();
+        if (_matchSpotlight != null) Destroy(_matchSpotlight.gameObject);
         if (Instance == this)
         {
             Instance = null;
@@ -204,6 +209,8 @@ public class CombatCameraController : MonoBehaviour
     {
         EnsureInitialized();
         KillAllTweens();
+        _focusRevision++;
+        ClearMatchSpotlight();
         _shakeOffset = Vector3.zero;
         _activeShakeTier = CameraShakeTier.None;
         _currentOrthoSize = _defaultOrthoSize;
@@ -265,7 +272,18 @@ public class CombatCameraController : MonoBehaviour
     /// <summary>
     /// Coroutine zoom mượt vào mục tiêu rồi trở lại góc nhìn chiến đấu trong tổng thời lượng mặc định 1s.
     /// </summary>
+    public IEnumerator PlayMatchZoomRoutine(Player player, float totalDuration)
+    {
+        if (player == null) yield break;
+        yield return PlayFocusZoomRoutine(player.transform, totalDuration, player.spriteRenderer);
+    }
+
     public IEnumerator PlayFocusZoomRoutine(Transform focusTarget, float totalDuration = 1.0f)
+    {
+        return PlayFocusZoomRoutine(focusTarget, totalDuration, null);
+    }
+
+    private IEnumerator PlayFocusZoomRoutine(Transform focusTarget, float totalDuration, SpriteRenderer spotlightTarget)
     {
         EnsureInitialized();
         if (_targetCamera == null || focusTarget == null || !_targetCamera.orthographic)
@@ -276,6 +294,17 @@ public class CombatCameraController : MonoBehaviour
         // Hủy pan cũ nếu đang chạy để không xung đột
         _panTween?.Kill();
         _panTween = null;
+        int revision = ++_focusRevision;
+        ClearMatchSpotlight();
+        bool isMatchZoom = spotlightTarget != null;
+        if (isMatchZoom)
+        {
+            if (_matchSpotlight == null)
+                _matchSpotlight = new GameObject("Match Zoom Spotlight", typeof(MatchZoomSpotlight)).GetComponent<MatchZoomSpotlight>();
+            TryGetBackgroundBounds(out _);
+            _spotlightTarget = spotlightTarget;
+            _matchSpotlight.Begin(spotlightTarget, _cachedBgRenderer != null ? _cachedBgRenderer.sharedMaterial : null);
+        }
 
         IsZooming = true;
         Vector3 startPos = _basePos;
@@ -284,8 +313,14 @@ public class CombatCameraController : MonoBehaviour
         Vector3 returnPos = _combatRestPos;
         float returnSize = _defaultOrthoSize;
 
-        float targetSize = Mathf.Max(5f, _defaultOrthoSize * zoomOrthoRatio);
-        Vector3 focusPos = ComputeClampedFocusPosition(focusTarget.position, targetSize);
+        float targetSize = Mathf.Max(5f, _defaultOrthoSize * (isMatchZoom ? 1f / 1.14f : zoomOrthoRatio));
+        Vector3 focusPoint = focusTarget.position;
+        if (isMatchZoom)
+        {
+            focusPoint.x = Mathf.Lerp(returnPos.x, focusPoint.x, .23f);
+            focusPoint.y = returnPos.y - focusYOffset;
+        }
+        Vector3 focusPos = ComputeClampedFocusPosition(focusPoint, targetSize);
 
         float baseSum = Mathf.Max(0.1f, zoomInDuration + zoomHoldDuration + zoomOutDuration);
         float timeScaleFactor = Mathf.Max(0.1f, totalDuration / baseSum);
@@ -299,15 +334,19 @@ public class CombatCameraController : MonoBehaviour
             float elapsed = 0f;
             while (elapsed < inTime)
             {
+                if (revision != _focusRevision) yield break;
                 elapsed += Time.deltaTime;
                 float t = EaseOutCubic(Mathf.Clamp01(elapsed / inTime));
+                _spotlightAmount = t;
                 _basePos = Vector3.LerpUnclamped(startPos, focusPos, t);
                 _currentOrthoSize = Mathf.LerpUnclamped(startSize, targetSize, t);
                 ApplyCameraState();
                 yield return null;
             }
+            if (revision != _focusRevision) yield break;
             _basePos = focusPos;
             _currentOrthoSize = targetSize;
+            _spotlightAmount = 1f;
             ApplyCameraState();
 
             // Pha 2: Giữ góc cận cảnh
@@ -316,6 +355,7 @@ public class CombatCameraController : MonoBehaviour
                 float holdElapsed = 0f;
                 while (holdElapsed < holdTime)
                 {
+                    if (revision != _focusRevision) yield break;
                     holdElapsed += Time.deltaTime;
                     yield return null;
                 }
@@ -325,8 +365,10 @@ public class CombatCameraController : MonoBehaviour
             elapsed = 0f;
             while (elapsed < outTime)
             {
+                if (revision != _focusRevision) yield break;
                 elapsed += Time.deltaTime;
                 float t = EaseInOutCubic(Mathf.Clamp01(elapsed / outTime));
+                _spotlightAmount = 1f - t;
                 _basePos = Vector3.LerpUnclamped(focusPos, returnPos, t);
                 _currentOrthoSize = Mathf.LerpUnclamped(targetSize, returnSize, t);
                 ApplyCameraState();
@@ -335,10 +377,14 @@ public class CombatCameraController : MonoBehaviour
         }
         finally
         {
-            _basePos = returnPos;
-            _currentOrthoSize = returnSize;
-            ApplyCameraState();
-            IsZooming = false;
+            if (revision == _focusRevision)
+            {
+                ClearMatchSpotlight();
+                _basePos = returnPos;
+                _currentOrthoSize = returnSize;
+                ApplyCameraState();
+                IsZooming = false;
+            }
         }
     }
 
@@ -415,6 +461,15 @@ public class CombatCameraController : MonoBehaviour
     {
         if (!_initialized) return;
         ApplyCameraState();
+        if (_matchSpotlight != null && _spotlightTarget != null && _targetCamera != null)
+            _matchSpotlight.Show(_targetCamera, _spotlightTarget, _spotlightAmount);
+    }
+
+    private void ClearMatchSpotlight()
+    {
+        if (_matchSpotlight != null) _matchSpotlight.Clear();
+        _spotlightTarget = null;
+        _spotlightAmount = 0f;
     }
 
     private void ApplyCameraState()

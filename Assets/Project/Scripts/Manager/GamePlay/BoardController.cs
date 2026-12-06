@@ -54,7 +54,7 @@ public class BoardController : MonoBehaviour
 
     [Header("----Combat Feel (Match >= 6 Zoom)----")]
     [SerializeField] private int bigMatchZoomThreshold = 6;
-    [SerializeField] private float bigMatchZoomDuration = 1.0f;
+    [SerializeField] private float bigMatchZoomDuration = 0.5f;
     [SerializeField] private bool zoomOnCascadeMatch = false;
 
     private bool _isResolvingMatch = false;
@@ -716,7 +716,7 @@ public class BoardController : MonoBehaviour
                 : (Player.Instance != null ? Player.Instance : FindFirstObjectByType<Player>());
             if (activePlayer != null)
             {
-                yield return CombatCameraController.Instance.PlayFocusZoomRoutine(activePlayer.transform, bigMatchZoomDuration);
+                yield return CombatCameraController.Instance.PlayMatchZoomRoutine(activePlayer, bigMatchZoomDuration);
             }
         }
 

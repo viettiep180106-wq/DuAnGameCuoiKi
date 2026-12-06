@@ -1303,6 +1303,10 @@ public class EnemyBase : BaseCharacter
         {
             animController.ActiveAnimation(TypeAnimationAtivity.isHit);
         }
+        if (HP > 0 && damageTaken > 0)
+        {
+            EnemyHitBounce.Play(spriteRenderer);
+        }
         if (damageTaken > 0 && AudioManager.HasInstance)
         {
             float elemMul = ElementalHelper.GetMultiplier(attackerElement, currentElement);

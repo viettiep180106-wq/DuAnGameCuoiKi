@@ -15,14 +15,14 @@ MonoBehaviour:
   fallbackLevelsPerChapter: 10
   fallbackChapterPrefix: "Ngo\u1EA1i \xD4 T\xE2n Th\u1EE7"
   defaultHomeBackground: {fileID: 21300000, guid: 74d6b01ae6e53f94d8581e6e1a2661ac, type: 3}
-  defaultCombatBackground: {fileID: 21300000, guid: 74d6b01ae6e53f94d8581e6e1a2661ac, type: 3}
+  defaultCombatBackground: {fileID: 21300000, guid: f1203f6b1e340c546a969b1a1635475f, type: 3}
   chapters:
   - chapterIndex: 1
     chapterTitle: "Ngo\u1EA1i \xD4 T\xE2n Th\u1EE7"
     startLevel: 1
     endLevel: 10
     homeBackground: {fileID: 21300000, guid: 74d6b01ae6e53f94d8581e6e1a2661ac, type: 3}
-    combatBackground: {fileID: 21300000, guid: 74d6b01ae6e53f94d8581e6e1a2661ac, type: 3}
+    combatBackground: {fileID: 21300000, guid: f1203f6b1e340c546a969b1a1635475f, type: 3}
     leftPlaqueIcon: {fileID: 0}
     rightPlaqueIcon: {fileID: 0}
     homeBgmOverride: {fileID: 0}

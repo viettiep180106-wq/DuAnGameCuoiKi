@@ -35,7 +35,11 @@ public class CombatBackgroundScroller : MonoBehaviour
     // Cached References
     private Transform _transform;
     private Transform _clonePiece;
+    private SpriteRenderer _cachedSpriteRenderer;
+    private SpriteRenderer _cloneSpriteRenderer;
     private Vector3 _startLocalPos;
+    private float _wrapAnchorLocalX;
+    private bool _hasCustomWrapAnchor;
     private float _accumulatedDistance;
     private Player _cachedPlayer;
     private GameManager _cachedGameManager;
@@ -61,11 +65,21 @@ public class CombatBackgroundScroller : MonoBehaviour
     public float AccumulatedDistance => _accumulatedDistance;
     public Vector2 EffectiveDirection => _invertDirection ? -_scrollDirection.normalized : _scrollDirection.normalized;
     public float BackgroundWidth => _backgroundWidth;
+    public Transform ClonePiece => _clonePiece;
 
     private void Awake()
     {
+        InitializeBackground();
+    }
+
+    /// <summary>
+    /// Khởi tạo transform, anchor, sprite chapter và mảnh clone ghép vòng lặp.
+    /// </summary>
+    public void InitializeBackground()
+    {
         _transform = transform;
         _startLocalPos = _transform.localPosition;
+        CacheWrapAnchorLocalX();
         ApplyChapterBackground();
         EnsureClonePiece();
     }
@@ -73,6 +87,7 @@ public class CombatBackgroundScroller : MonoBehaviour
     private void Start()
     {
         CacheReferences();
+        CacheWrapAnchorLocalX();
         ApplyChapterBackground();
         EnsureClonePiece();
     }
@@ -81,39 +96,63 @@ public class CombatBackgroundScroller : MonoBehaviour
     {
         if (!GameDataManager.HasInstance) return;
         Sprite chapterBg = GameDataManager.Instance.GetCombatBackgroundForCurrentLevel();
-        if (chapterBg == null) return;
+        ApplyBackgroundSprite(chapterBg);
+    }
 
-        SpriteRenderer sr = GetComponent<SpriteRenderer>();
-        if (sr != null && sr.sprite != chapterBg)
+    /// <summary>
+    /// Áp dụng sprite nền cho mảnh chính + clone ở chế độ Simple và tính lại chiều rộng lặp.
+    /// </summary>
+    public void ApplyBackgroundSprite(Sprite sprite)
+    {
+        if (sprite == null) return;
+
+        if (_cachedSpriteRenderer == null)
         {
-            sr.sprite = chapterBg;
+            TryGetComponent(out _cachedSpriteRenderer);
         }
+
+        if (_cachedSpriteRenderer != null)
+        {
+            if (_cachedSpriteRenderer.sprite != sprite)
+            {
+                _cachedSpriteRenderer.sprite = sprite;
+            }
+            if (_cachedSpriteRenderer.drawMode != SpriteDrawMode.Simple)
+            {
+                _cachedSpriteRenderer.drawMode = SpriteDrawMode.Simple;
+            }
+            RecalculateBackgroundWidth(_cachedSpriteRenderer);
+        }
+
         if (_clonePiece != null)
         {
-            SpriteRenderer cloneSr = _clonePiece.GetComponent<SpriteRenderer>();
-            if (cloneSr != null && cloneSr.sprite != chapterBg)
+            if (_cloneSpriteRenderer == null)
             {
-                cloneSr.sprite = chapterBg;
+                _clonePiece.TryGetComponent(out _cloneSpriteRenderer);
+            }
+            if (_cloneSpriteRenderer != null && _cachedSpriteRenderer != null)
+            {
+                _cloneSpriteRenderer.sprite = _cachedSpriteRenderer.sprite;
+                _cloneSpriteRenderer.drawMode = _cachedSpriteRenderer.drawMode;
+                _cloneSpriteRenderer.size = _cachedSpriteRenderer.size;
+            }
+            if (Mathf.Approximately(_accumulatedDistance, 0f))
+            {
+                PlaceCloneInitially();
             }
         }
     }
 
     private void EnsureClonePiece()
     {
-        SpriteRenderer sr = GetComponent<SpriteRenderer>();
-        if (sr != null)
+        if (_cachedSpriteRenderer == null)
         {
-            float rawWidth = 20f;
-            if (sr.drawMode != SpriteDrawMode.Simple && sr.size.x > 0f)
-            {
-                rawWidth = sr.size.x;
-            }
-            else if (sr.sprite != null)
-            {
-                rawWidth = sr.sprite.rect.width / sr.sprite.pixelsPerUnit;
-            }
-            float scaleX = Mathf.Abs(transform.localScale.x);
-            _backgroundWidth = rawWidth * (scaleX > 0f ? scaleX : 1f);
+            TryGetComponent(out _cachedSpriteRenderer);
+        }
+
+        if (_cachedSpriteRenderer != null)
+        {
+            RecalculateBackgroundWidth(_cachedSpriteRenderer);
         }
 
         if (_clonePiece == null && transform.parent != null)
@@ -122,6 +161,7 @@ public class CombatBackgroundScroller : MonoBehaviour
             if (existing != null)
             {
                 _clonePiece = existing;
+                _clonePiece.TryGetComponent(out _cloneSpriteRenderer);
             }
             else
             {
@@ -129,33 +169,93 @@ public class CombatBackgroundScroller : MonoBehaviour
                 cloneObj.transform.SetParent(transform.parent, false);
                 _clonePiece = cloneObj.transform;
 
-                if (sr != null)
+                if (_cachedSpriteRenderer != null)
                 {
-                    SpriteRenderer cloneSr = cloneObj.AddComponent<SpriteRenderer>();
-                    cloneSr.sprite = sr.sprite;
-                    cloneSr.drawMode = sr.drawMode;
-                    cloneSr.size = sr.size;
-                    cloneSr.color = sr.color;
-                    cloneSr.sortingLayerID = sr.sortingLayerID;
-                    cloneSr.sortingOrder = sr.sortingOrder;
-                    cloneSr.sharedMaterial = sr.sharedMaterial;
+                    _cloneSpriteRenderer = cloneObj.AddComponent<SpriteRenderer>();
+                    _cloneSpriteRenderer.sprite = _cachedSpriteRenderer.sprite;
+                    _cloneSpriteRenderer.drawMode = _cachedSpriteRenderer.drawMode;
+                    _cloneSpriteRenderer.size = _cachedSpriteRenderer.size;
+                    _cloneSpriteRenderer.color = _cachedSpriteRenderer.color;
+                    _cloneSpriteRenderer.sortingLayerID = _cachedSpriteRenderer.sortingLayerID;
+                    _cloneSpriteRenderer.sortingOrder = _cachedSpriteRenderer.sortingOrder;
+                    _cloneSpriteRenderer.sharedMaterial = _cachedSpriteRenderer.sharedMaterial;
                 }
             }
-
-            _clonePiece.localPosition = _startLocalPos + new Vector3(_backgroundWidth, 0f, 0f);
-            _clonePiece.localScale = _transform.localScale;
-            _clonePiece.localRotation = _transform.localRotation;
         }
+
+        if (_clonePiece != null)
+        {
+            _clonePiece.localScale = CachedTransform.localScale;
+            _clonePiece.localRotation = CachedTransform.localRotation;
+            if (Mathf.Approximately(_accumulatedDistance, 0f))
+            {
+                PlaceCloneInitially();
+            }
+        }
+    }
+
+    private void RecalculateBackgroundWidth(SpriteRenderer sr)
+    {
+        if (sr == null) return;
+
+        float rawWidth = 20f;
+        if (sr.drawMode != SpriteDrawMode.Simple && sr.size.x > 0f)
+        {
+            rawWidth = sr.size.x;
+        }
+        else if (sr.sprite != null)
+        {
+            rawWidth = sr.sprite.rect.width / sr.sprite.pixelsPerUnit;
+        }
+
+        float scaleX = Mathf.Abs(CachedTransform.localScale.x);
+        _backgroundWidth = rawWidth * (scaleX > 0f ? scaleX : 1f);
+    }
+
+    private void CacheWrapAnchorLocalX()
+    {
+        if (_hasCustomWrapAnchor) return;
+
+        Camera cam = Camera.main;
+        if (cam != null && CachedTransform.parent != null)
+        {
+            _wrapAnchorLocalX = CachedTransform.parent.InverseTransformPoint(cam.transform.position).x;
+        }
+        else
+        {
+            _wrapAnchorLocalX = _startLocalPos.x;
+        }
+    }
+
+    private float GetInitialCloneOffsetX()
+    {
+        // Nếu mảnh chính bắt đầu lệch về bên phải so với tâm camera (ví dụ panorama mở đầu ở phân đoạn 1),
+        // đặt bản clone sang bên trái để che phủ hoàn toàn mép trái camera ngay từ khung hình đầu tiên.
+        return (_startLocalPos.x > _wrapAnchorLocalX + 0.01f) ? -_backgroundWidth : _backgroundWidth;
+    }
+
+    private void PlaceCloneInitially()
+    {
+        if (_clonePiece == null) return;
+        _clonePiece.localPosition = _startLocalPos + new Vector3(GetInitialCloneOffsetX(), 0f, 0f);
     }
 
     private void Update()
     {
-        if (!ShouldScroll()) return;
+        StepScroll(Time.deltaTime);
+    }
+
+    /// <summary>
+    /// Thực hiện một bước cuộn nền theo deltaTime (tách riêng để kiểm thử EditMode không phụ thuộc Time.deltaTime).
+    /// </summary>
+    public void StepScroll(float deltaTime)
+    {
+        if (!ShouldScroll() || deltaTime <= 0f) return;
 
         float speed = GetCurrentSpeed();
         if (speed <= 0f) return;
 
-        float moveDelta = EffectiveDirection.x * speed * Time.deltaTime;
+        float moveDelta = EffectiveDirection.x * speed * deltaTime;
         _accumulatedDistance += Mathf.Abs(moveDelta);
 
         // Cuộn cả 2 mảnh nền đồng thời (Zero-GC)
@@ -164,26 +264,26 @@ public class CombatBackgroundScroller : MonoBehaviour
         {
             _clonePiece.localPosition += new Vector3(moveDelta, 0f, 0f);
 
-            // Khi di chuyển sang trái (moveDelta < 0)
-            if (moveDelta < 0f)
+            if (moveDelta < 0f && _backgroundWidth > 0f)
             {
-                if (CachedTransform.localPosition.x <= _startLocalPos.x - _backgroundWidth)
+                float leftWrapThreshold = _wrapAnchorLocalX - _backgroundWidth;
+                if (CachedTransform.localPosition.x <= leftWrapThreshold)
                 {
                     CachedTransform.localPosition = new Vector3(_clonePiece.localPosition.x + _backgroundWidth, _startLocalPos.y, _startLocalPos.z);
                 }
-                if (_clonePiece.localPosition.x <= _startLocalPos.x - _backgroundWidth)
+                if (_clonePiece.localPosition.x <= leftWrapThreshold)
                 {
                     _clonePiece.localPosition = new Vector3(CachedTransform.localPosition.x + _backgroundWidth, _startLocalPos.y, _startLocalPos.z);
                 }
             }
-            // Khi di chuyển sang phải (moveDelta > 0)
-            else if (moveDelta > 0f)
+            else if (moveDelta > 0f && _backgroundWidth > 0f)
             {
-                if (CachedTransform.localPosition.x >= _startLocalPos.x + _backgroundWidth)
+                float rightWrapThreshold = _wrapAnchorLocalX + _backgroundWidth;
+                if (CachedTransform.localPosition.x >= rightWrapThreshold)
                 {
                     CachedTransform.localPosition = new Vector3(_clonePiece.localPosition.x - _backgroundWidth, _startLocalPos.y, _startLocalPos.z);
                 }
-                if (_clonePiece.localPosition.x >= _startLocalPos.x + _backgroundWidth)
+                if (_clonePiece.localPosition.x >= rightWrapThreshold)
                 {
                     _clonePiece.localPosition = new Vector3(CachedTransform.localPosition.x - _backgroundWidth, _startLocalPos.y, _startLocalPos.z);
                 }
@@ -299,10 +399,7 @@ public class CombatBackgroundScroller : MonoBehaviour
         {
             _transform.localPosition = _startLocalPos;
         }
-        if (_clonePiece != null)
-        {
-            _clonePiece.localPosition = _startLocalPos + new Vector3(_backgroundWidth, 0f, 0f);
-        }
+        PlaceCloneInitially();
     }
 
     /// <summary>
@@ -311,9 +408,20 @@ public class CombatBackgroundScroller : MonoBehaviour
     public void SetStartLocalPosition(Vector3 pos)
     {
         _startLocalPos = pos;
-        if (_clonePiece != null)
+        CacheWrapAnchorLocalX();
+        PlaceCloneInitially();
+    }
+
+    /// <summary>
+    /// Cho phép đặt neo cuộn theo không gian local của parent (dùng cho test hoặc chuyển camera).
+    /// </summary>
+    public void SetWrapAnchorLocalX(float anchorLocalX)
+    {
+        _hasCustomWrapAnchor = true;
+        _wrapAnchorLocalX = anchorLocalX;
+        if (Mathf.Approximately(_accumulatedDistance, 0f))
         {
-            _clonePiece.localPosition = _startLocalPos + new Vector3(_backgroundWidth, 0f, 0f);
+            PlaceCloneInitially();
         }
     }
 

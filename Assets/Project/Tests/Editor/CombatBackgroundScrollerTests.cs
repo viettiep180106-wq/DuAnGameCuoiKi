@@ -95,4 +95,97 @@ public class CombatBackgroundScrollerTests
         Assert.AreEqual(initialPos.z, _testObject.transform.localPosition.z, 0.001f);
         Assert.AreEqual(0f, _scroller.AccumulatedDistance, 0.001f);
     }
+
+    [Test]
+    public void CombatBackgroundScroller_ApplyBackgroundSprite_SetsSimpleModeAndUpdatesWidthAndClone()
+    {
+        // Arrange
+        GameObject parentObj = new GameObject("TestParent");
+        Texture2D tex = new Texture2D(4096, 1835, TextureFormat.Alpha8, false);
+        Sprite wideSprite = Sprite.Create(tex, new Rect(0, 0, 4096, 1835), new Vector2(0.5f, 0.5f), 100f);
+
+        try
+        {
+            _testObject.transform.SetParent(parentObj.transform, false);
+            _testObject.transform.localScale = new Vector3(5.15308f, 5.15308f, 1f);
+            _testObject.transform.localPosition = new Vector3(73.638f, 0.6539f, 0f);
+            SpriteRenderer sr = _testObject.AddComponent<SpriteRenderer>();
+            sr.drawMode = SpriteDrawMode.Sliced;
+            sr.size = new Vector2(4.5619f, 9.4559f);
+
+            _scroller.SetStartLocalPosition(_testObject.transform.localPosition);
+            _scroller.SetWrapAnchorLocalX(-5.693f);
+
+            // Act
+            _scroller.InitializeBackground();
+            _scroller.ApplyBackgroundSprite(wideSprite);
+
+            // Assert
+            float expectedWidth = (4096f / 100f) * 5.15308f;
+            Assert.That(sr.drawMode, Is.EqualTo(SpriteDrawMode.Simple));
+            Assert.That(sr.sprite, Is.SameAs(wideSprite));
+            Assert.That(_scroller.BackgroundWidth, Is.EqualTo(expectedWidth).Within(0.01f));
+            Assert.That(_scroller.ClonePiece, Is.Not.Null);
+
+            SpriteRenderer cloneSr = _scroller.ClonePiece.GetComponent<SpriteRenderer>();
+            Assert.That(cloneSr, Is.Not.Null);
+            Assert.That(cloneSr.drawMode, Is.EqualTo(SpriteDrawMode.Simple));
+            Assert.That(cloneSr.sprite, Is.SameAs(wideSprite));
+
+            // Vì startPos.x (+73.638) > wrapAnchor (-5.693), clone phải đứng bên TRÁI để che kín mép trái camera
+            Assert.That(_scroller.ClonePiece.localPosition.x, Is.EqualTo(73.638f - expectedWidth).Within(0.01f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(wideSprite);
+            Object.DestroyImmediate(tex);
+            Object.DestroyImmediate(parentObj);
+        }
+    }
+
+    [Test]
+    public void CombatBackgroundScroller_SeamlessWrap_WrapsLeftPieceAheadWithoutGap()
+    {
+        // Arrange
+        GameObject parentObj = new GameObject("TestParentWrap");
+        Texture2D tex = new Texture2D(4096, 1835, TextureFormat.Alpha8, false);
+        Sprite wideSprite = Sprite.Create(tex, new Rect(0, 0, 4096, 1835), new Vector2(0.5f, 0.5f), 100f);
+
+        try
+        {
+            _testObject.transform.SetParent(parentObj.transform, false);
+            _testObject.transform.localScale = new Vector3(5.15308f, 5.15308f, 1f);
+            _testObject.transform.localPosition = new Vector3(73.638f, 0.6539f, 0f);
+            _testObject.AddComponent<SpriteRenderer>();
+
+            _scroller.SetStartLocalPosition(_testObject.transform.localPosition);
+            _scroller.SetWrapAnchorLocalX(-5.693f);
+            _scroller.ApplyBackgroundSprite(wideSprite);
+            _scroller.InitializeBackground();
+
+            float width = _scroller.BackgroundWidth;
+            // Đặt clone chạm ngay ngưỡng bọc mép trái (-5.693 - width), mảnh chính đang ở +width bên phải
+            _scroller.ClonePiece.localPosition = new Vector3(-5.693f - width + 0.01f, 0.6539f, 0f);
+            _testObject.transform.localPosition = new Vector3(-5.693f + 0.01f, 0.6539f, 0f);
+            _scroller.SetManualOverride(true, true);
+
+            // Act
+            _scroller.StepScroll(0.05f);
+
+            // Assert - Clone vượt qua ngưỡng trái phải nhảy sang phải ngay liền kề mảnh chính
+            Assert.That(
+                _scroller.ClonePiece.localPosition.x,
+                Is.EqualTo(_testObject.transform.localPosition.x + width).Within(0.01f)
+            );
+            // Không tồn tại khe hở: mảnh chính + clone luôn phủ trọn anchor -5.693
+            Assert.That(_testObject.transform.localPosition.x - width * 0.5f, Is.LessThan(-5.693f));
+            Assert.That(_scroller.ClonePiece.localPosition.x + width * 0.5f, Is.GreaterThan(-5.693f));
+        }
+        finally
+        {
+            Object.DestroyImmediate(wideSprite);
+            Object.DestroyImmediate(tex);
+            Object.DestroyImmediate(parentObj);
+        }
+    }
 }
