@@ -557,7 +557,8 @@ public class DialogueManager : MonoBehaviour
         foreach (char letter in sentence.ToCharArray())
         {
             if (currentBubbleText != null) currentBubbleText.text += letter;
-            if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.Dialogue_Blip);
+            if (!char.IsWhiteSpace(letter) && AudioManager.HasInstance)
+                AudioManager.Instance.PlaySfx(AudioId.Dialogue_Blip);
             ScrollToBottom();
             yield return new WaitForSeconds(0.02f);
         }

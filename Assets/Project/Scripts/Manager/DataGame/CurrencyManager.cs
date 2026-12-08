@@ -34,6 +34,7 @@ public class CurrencyManager : MonoBehaviour
     public int EnergyStone => EnsureInitialized().stamina;
     public int Stamina => EnsureInitialized().stamina;
     public int MaxStamina => Mathf.Max(1, EnsureInitialized().maxStamina);
+    public int GachaTickets => EnsureInitialized().gachaTickets;
     public int HighestClearedLevel => EnsureInitialized().highestClearedLevel;
 
     /// <summary>
@@ -163,7 +164,7 @@ public class CurrencyManager : MonoBehaviour
     /// <summary>
     /// Thiết lập chế độ bộ nhớ tạm cho EditMode/UnitTest (không ghi đè PlayerPrefs của người chơi).
     /// </summary>
-    public void ConfigureForTest(int gold = DefaultGold, int gem = DefaultGem, int stamina = DefaultMaxStamina, int maxStamina = DefaultMaxStamina, int highestCleared = 0)
+    public void ConfigureForTest(int gold = DefaultGold, int gem = DefaultGem, int stamina = DefaultMaxStamina, int maxStamina = DefaultMaxStamina, int highestCleared = 0, int gachaTickets = 0)
     {
         _instance = this;
         _isVolatileTestMode = true;
@@ -174,6 +175,7 @@ public class CurrencyManager : MonoBehaviour
             gem = Mathf.Max(0, gem),
             maxStamina = Mathf.Max(1, maxStamina),
             stamina = Mathf.Max(0, stamina),
+            gachaTickets = Mathf.Max(0, gachaTickets),
             lastStaminaRegenUnix = GetCurrentUnixSeconds(),
             highestClearedLevel = Mathf.Max(0, highestCleared)
         };
@@ -195,6 +197,7 @@ public class CurrencyManager : MonoBehaviour
             CurrencyType.Gold => d.gold,
             CurrencyType.Gem => d.gem,
             CurrencyType.Stamina => d.stamina,
+            CurrencyType.GachaTicket => d.gachaTickets,
             _ => 0
         };
     }
@@ -397,6 +400,9 @@ public class CurrencyManager : MonoBehaviour
             case CurrencyType.Stamina:
                 data.stamina = clamped;
                 break;
+            case CurrencyType.GachaTicket:
+                data.gachaTickets = clamped;
+                break;
         }
     }
 
@@ -416,6 +422,7 @@ public class CurrencyManager : MonoBehaviour
                     loaded.gem = Mathf.Max(0, loaded.gem);
                     loaded.maxStamina = Mathf.Max(1, loaded.maxStamina > 0 ? loaded.maxStamina : defaultMaxStamina);
                     loaded.stamina = Mathf.Max(0, loaded.stamina);
+                    loaded.gachaTickets = Mathf.Max(0, loaded.gachaTickets);
                     if (loaded.clearedLevels == null) loaded.clearedLevels = new System.Collections.Generic.List<int>();
                     _data = loaded;
                     if (enableStaminaRegen)

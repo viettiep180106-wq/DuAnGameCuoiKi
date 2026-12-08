@@ -69,6 +69,12 @@ public enum AudioId
     Enemy_Special = 332,
     Enemy_Die = 333,
     Boss_Die = 334,
+    Enemy_Fire_Active_Melee = 335,
+    Enemy_Fire_Normal_Melee = 336,
+    Enemy_Fire_Range = 337,
+    Enemy_MageFire_SkillActive = 338,
+    Final_Boss_Water_Skill_Active = 339,
+    Enemy_Wood_Atk_Melee = 340,
 
     // Narrative, Discovery Events & Win/Lose Details (400..499)
     Dialogue_Blip = 400,

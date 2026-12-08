@@ -8,6 +8,7 @@ public class CurrencySaveData
     public int gem = 100;
     public int stamina = 30;
     public int maxStamina = 30;
+    public int gachaTickets = 0;
     public long lastStaminaRegenUnix = 0;
     public int highestClearedLevel = 0;
     public List<int> clearedLevels = new List<int>();

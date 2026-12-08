@@ -13,6 +13,182 @@ MonoBehaviour:
   m_Name: LevelDataSO_lv_002
   m_EditorClassIdentifier: 
   levelData:
-    level: 0
-    sizeGird: {x: 0, y: 0}
-    listStep: []
+    level: 2
+    sizeGird: {x: 6, y: 6}
+    listStep:
+    - step: 1
+      waveType: 0
+      stepDifficulty: 0
+      formationType: 1
+      listEnemy:
+      - name: 24
+        Amount: 2
+        row: 0
+      - name: 25
+        Amount: 1
+        row: 1
+      - name: 26
+        Amount: 1
+        row: 1
+      - name: 23
+        Amount: 1
+        row: 0
+      eventType: 0
+      waveEnergyReward: 18
+    - step: 2
+      waveType: 1
+      stepDifficulty: 0
+      formationType: 0
+      listEnemy: []
+      eventType: 4
+      waveEnergyReward: 0
+    - step: 3
+      waveType: 0
+      stepDifficulty: 0
+      formationType: 2
+      listEnemy:
+      - name: 19
+        Amount: 1
+        row: 0
+      - name: 30
+        Amount: 1
+        row: 0
+      - name: 5
+        Amount: 1
+        row: 0
+      - name: 25
+        Amount: 1
+        row: 1
+      - name: 12
+        Amount: 1
+        row: 1
+      eventType: 0
+      waveEnergyReward: 12
+    - step: 4
+      waveType: 0
+      stepDifficulty: 1
+      formationType: 3
+      listEnemy:
+      - name: 34
+        Amount: 1
+        row: 0
+      - name: 32
+        Amount: 1
+        row: 1
+      - name: 6
+        Amount: 1
+        row: 0
+      - name: 10
+        Amount: 1
+        row: 1
+      - name: 11
+        Amount: 1
+        row: 1
+      eventType: 0
+      waveEnergyReward: 18
+    - step: 5
+      waveType: 1
+      stepDifficulty: 0
+      formationType: 0
+      listEnemy: []
+      eventType: 2
+      waveEnergyReward: 0
+    - step: 6
+      waveType: 0
+      stepDifficulty: 0
+      formationType: 1
+      listEnemy:
+      - name: 23
+        Amount: 2
+        row: 0
+      - name: 24
+        Amount: 1
+        row: 0
+      - name: 25
+        Amount: 1
+        row: 1
+      - name: 26
+        Amount: 1
+        row: 1
+      eventType: 0
+      waveEnergyReward: 18
+    - step: 7
+      waveType: 1
+      stepDifficulty: 0
+      formationType: 0
+      listEnemy: []
+      eventType: 5
+      waveEnergyReward: 0
+    - step: 8
+      waveType: 0
+      stepDifficulty: 1
+      formationType: 4
+      listEnemy:
+      - name: 34
+        Amount: 1
+        row: 0
+      - name: 19
+        Amount: 1
+        row: 0
+      - name: 6
+        Amount: 1
+        row: 0
+      - name: 5
+        Amount: 1
+        row: 0
+      - name: 25
+        Amount: 1
+        row: 1
+      eventType: 0
+      waveEnergyReward: 18
+    - step: 9
+      waveType: 0
+      stepDifficulty: 0
+      formationType: 2
+      listEnemy:
+      - name: 19
+        Amount: 1
+        row: 0
+      - name: 30
+        Amount: 1
+        row: 0
+      - name: 5
+        Amount: 1
+        row: 0
+      - name: 18
+        Amount: 1
+        row: 1
+      - name: 33
+        Amount: 1
+        row: 1
+      eventType: 0
+      waveEnergyReward: 12
+    - step: 10
+      waveType: 0
+      stepDifficulty: 1
+      formationType: 3
+      listEnemy:
+      - name: 34
+        Amount: 1
+        row: 0
+      - name: 32
+        Amount: 1
+        row: 1
+      - name: 6
+        Amount: 1
+        row: 0
+      - name: 12
+        Amount: 1
+        row: 1
+      - name: 31
+        Amount: 1
+        row: 1
+      eventType: 0
+      waveEnergyReward: 18
+    rewardOverride:
+      firstClearGold: 0
+      firstClearGem: 0
+      firstClearStamina: 0
+      repeatGold: 0
+      repeatGem: 0
+      repeatStamina: 0

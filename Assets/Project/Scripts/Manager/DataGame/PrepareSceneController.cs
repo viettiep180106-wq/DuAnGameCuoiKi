@@ -86,8 +86,9 @@ public class PrepareSceneController : MonoBehaviour
             });
         }
 
-        // Đảm bảo khởi tạo CurrencyManager sẵn sàng trước khi vào HomeScene
+        // Đảm bảo khởi tạo CurrencyManager và MonetizationManager sẵn sàng trước khi vào HomeScene
         _ = CurrencyManager.Instance;
+        _ = MonetizationManager.Instance;
 
         // Bảo đảm thanh tiến trình hiển thị mượt nếu máy load quá nhanh.
         string enteringStatus = transitionMode == PrepareTransitionMode.EnterMainScene

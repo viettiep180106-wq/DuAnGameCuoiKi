@@ -486,6 +486,8 @@ public class RuneEventUIController : MonoBehaviour
 
     private IEnumerator SpinGachaWheelRoutine(float targetAngle, int winningSector, bool isBuff, BuffDebuffInfo info)
     {
+        if (AudioManager.HasInstance) AudioManager.Instance.PlaySfx(AudioId.UI_Gacha_Roll);
+
         float duration = 4.0f;
         float elapsed = 0f;
         float currentAngle = 0f;

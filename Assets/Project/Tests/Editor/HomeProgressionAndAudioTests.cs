@@ -349,7 +349,10 @@ public class HomeProgressionAndAudioTests
             AudioId.Stone_Match_Wood, AudioId.Stone_Match_Earth,
             AudioId.Skill_Fire, AudioId.Skill_Ice, AudioId.Skill_Ice_Break,
             AudioId.Skill_Earth, AudioId.Skill_Metal, AudioId.Skill_Wood, AudioId.Player_Heal,
-            AudioId.Player_Shield_Block
+            AudioId.Player_Shield_Block,
+            AudioId.UI_Gacha_Roll, AudioId.Dialogue_Blip,
+            AudioId.Enemy_Fire_Active_Melee, AudioId.Enemy_Fire_Normal_Melee, AudioId.Enemy_Fire_Range,
+            AudioId.Enemy_MageFire_SkillActive, AudioId.Final_Boss_Water_Skill_Active, AudioId.Enemy_Wood_Atk_Melee
         };
 
         for (int i = 0; i < expectedMappedIds.Length; i++)

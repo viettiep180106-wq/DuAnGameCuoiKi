@@ -13,6 +13,8 @@ public class WinPopupUI : EndGamePopupBase
     [Header("Win Specific UI")]
     [SerializeField] private GameObject firstClearBadge;
     [SerializeField] private Button nextLevelButton;
+    [SerializeField] private Button doubleRewardAdButton;
+    [SerializeField] private TMP_Text doubleRewardAdLabelText;
 
     [Header("Reward Slots")]
     [SerializeField] private GameObject goldSlotRoot;
@@ -23,7 +25,9 @@ public class WinPopupUI : EndGamePopupBase
     [SerializeField] private TMP_Text staminaAmountText;
 
     private readonly List<Tween> _rewardTweens = new List<Tween>(6);
+    private LevelRewardBundle _lastRewardBundle;
     private int _currentLevel = 1;
+    private bool _hasDoubledReward = false;
     private bool _winListenerBound = false;
 
     protected override void Awake()
@@ -78,11 +82,19 @@ public class WinPopupUI : EndGamePopupBase
             nextLevelButton.onClick.RemoveListener(GoToNextLevel);
             nextLevelButton.onClick.AddListener(GoToNextLevel);
         }
+
+        if (doubleRewardAdButton != null)
+        {
+            doubleRewardAdButton.onClick.RemoveListener(HandleDoubleRewardClicked);
+            doubleRewardAdButton.onClick.AddListener(HandleDoubleRewardClicked);
+        }
     }
 
     public void ShowWin(LevelRewardBundle reward)
     {
         _currentLevel = Mathf.Max(1, reward.levelNumber);
+        _lastRewardBundle = reward;
+        _hasDoubledReward = false;
         AutoResolveBaseReferences();
         BindWinListeners();
         KillRewardTweens();
@@ -124,7 +136,89 @@ public class WinPopupUI : EndGamePopupBase
             replayButton.gameObject.SetActive(!hasNextLevel);
         }
 
+        if (doubleRewardAdButton != null)
+        {
+            bool canOfferDouble = reward.HasAnyReward;
+            doubleRewardAdButton.gameObject.SetActive(canOfferDouble);
+            doubleRewardAdButton.interactable = canOfferDouble;
+            if (doubleRewardAdLabelText != null)
+            {
+                doubleRewardAdLabelText.text = "X2 THƯỞNG (XEM QC)";
+            }
+        }
+
         OpenAnimated();
+    }
+
+    public void HandleDoubleRewardClicked()
+    {
+        if (_hasDoubledReward || !_lastRewardBundle.HasAnyReward) return;
+
+        if (AudioManager.HasInstance)
+        {
+            AudioManager.Instance.PlaySfx(AudioId.UI_Click);
+        }
+
+        if (doubleRewardAdButton != null)
+        {
+            doubleRewardAdButton.interactable = false;
+        }
+
+        MonetizationManager mgr = MonetizationManager.Instance;
+        if (mgr == null)
+        {
+            if (doubleRewardAdButton != null) doubleRewardAdButton.interactable = true;
+            return;
+        }
+
+        mgr.ShowRewardedAd(
+            AdPlacement.WinDoubleReward,
+            onRewarded: ApplyDoubleRewardAfterAd,
+            onFailed: reason =>
+            {
+                if (doubleRewardAdButton != null && !_hasDoubledReward)
+                {
+                    doubleRewardAdButton.interactable = true;
+                }
+            });
+    }
+
+    private void ApplyDoubleRewardAfterAd()
+    {
+        if (_hasDoubledReward) return;
+        _hasDoubledReward = true;
+
+        if (CurrencyManager.HasInstance)
+        {
+            CurrencyRewardItem[] extraItems = _lastRewardBundle.ToItems();
+            CurrencyManager.Instance.AddRewards(extraItems);
+        }
+
+        if (goldAmountText != null && _lastRewardBundle.gold > 0)
+        {
+            goldAmountText.text = $"+{_lastRewardBundle.gold * 2:N0}";
+        }
+        if (gemAmountText != null && _lastRewardBundle.gem > 0)
+        {
+            gemAmountText.text = $"+{_lastRewardBundle.gem * 2:N0}";
+        }
+        if (staminaAmountText != null && _lastRewardBundle.stamina > 0)
+        {
+            staminaAmountText.text = $"+{_lastRewardBundle.stamina * 2:N0}";
+        }
+
+        if (doubleRewardAdButton != null)
+        {
+            doubleRewardAdButton.interactable = false;
+        }
+        if (doubleRewardAdLabelText != null)
+        {
+            doubleRewardAdLabelText.text = "ĐÃ NHẬN X2";
+        }
+        if (AudioManager.HasInstance)
+        {
+            AudioManager.Instance.PlaySfx(AudioId.Win_Reward_Pop);
+        }
     }
 
     private void SetupRewardSlot(GameObject slotRoot, TMP_Text amountText, int amount, float delay)

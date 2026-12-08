@@ -66,5 +66,5 @@
     "explorer.fileNesting.patterns": {
         "*.sln": "*.csproj"
     },
-    "dotnet.defaultSolution": "Game_Cuối_Kì.slnx"
+    "dotnet.defaultSolution": "Game_Cuoi_Ki.slnx"
 }

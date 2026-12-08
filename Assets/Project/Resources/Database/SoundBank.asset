@@ -161,11 +161,12 @@ MonoBehaviour:
     isBgm: 0
     loop: 0
   - id: 112
-    clips: []
-    volume: 1
-    pitchRange: {x: 0.96, y: 1.04}
+    clips:
+    - {fileID: 8300000, guid: 1cd935669c5c4d20886769b602a6519a, type: 3}
+    volume: 0.8
+    pitchRange: {x: 1, y: 1}
     minIntervalSeconds: 0.04
-    maxDurationSeconds: 0
+    maxDurationSeconds: 4
     fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
@@ -546,11 +547,72 @@ MonoBehaviour:
     fadeOutSeconds: 0.08
     isBgm: 0
     loop: 0
-  - id: 400
-    clips: []
-    volume: 1
+  - id: 335
+    clips:
+    - {fileID: 8300000, guid: a92e47ee511e46738aaafd693052462c, type: 3}
+    volume: 0.8
     pitchRange: {x: 0.96, y: 1.04}
     minIntervalSeconds: 0.04
+    maxDurationSeconds: 0.85
+    fadeOutSeconds: 0.08
+    isBgm: 0
+    loop: 0
+  - id: 336
+    clips:
+    - {fileID: 8300000, guid: 65f35b0809c8498dafdb8ee46d522638, type: 3}
+    volume: 0.75
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    maxDurationSeconds: 1.03
+    fadeOutSeconds: 0.08
+    isBgm: 0
+    loop: 0
+  - id: 337
+    clips:
+    - {fileID: 8300000, guid: 38e560e80c34424e891d0e9c27800b7f, type: 3}
+    volume: 0.8
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    maxDurationSeconds: 1.1
+    fadeOutSeconds: 0.08
+    isBgm: 0
+    loop: 0
+  - id: 338
+    clips:
+    - {fileID: 8300000, guid: cabe4878652347478f58f5bdb71f1534, type: 3}
+    volume: 0.8
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    maxDurationSeconds: 2.0
+    fadeOutSeconds: 0.18
+    isBgm: 0
+    loop: 0
+  - id: 339
+    clips:
+    - {fileID: 8300000, guid: 9283d4d43be94c04b42192f05ae4bec7, type: 3}
+    volume: 0.8
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    maxDurationSeconds: 3.15
+    fadeOutSeconds: 0.15
+    isBgm: 0
+    loop: 0
+  - id: 340
+    clips:
+    - {fileID: 8300000, guid: df1929d850984788aee3d051399761c6, type: 3}
+    volume: 0.75
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.04
+    maxDurationSeconds: 0
+    fadeOutSeconds: 0.08
+    isBgm: 0
+    loop: 0
+  - id: 400
+    clips:
+    - {fileID: 8300000, guid: a4a8ccb74b6b4b2490a0d84b25057183, type: 3}
+    volume: 0.5
+    pitchRange: {x: 0.96, y: 1.04}
+    minIntervalSeconds: 0.08
     maxDurationSeconds: 0
     fadeOutSeconds: 0.08
     isBgm: 0

@@ -340,10 +340,18 @@ public class EnemyBase : BaseCharacter
         EnemySkillActionType currentActionType = isSkill ? GetSkillActionType() : GetNormalAttackActionType();
         if (AudioManager.HasInstance)
         {
-            AudioId atkSfx = currentActionType == EnemySkillActionType.MeleeDash
-                ? AudioId.Enemy_Melee
-                : (currentActionType == EnemySkillActionType.RangedSpell ? AudioId.Enemy_Projectile : AudioId.Enemy_Special);
-            AudioManager.Instance.PlaySfx(atkSfx);
+            AudioManager audio = AudioManager.Instance;
+            AudioId attackSfx = GetAttackSfx(isSkill, currentActionType);
+            if (!audio.HasClip(attackSfx))
+            {
+                attackSfx = currentActionType switch
+                {
+                    EnemySkillActionType.MeleeDash => AudioId.Enemy_Melee,
+                    EnemySkillActionType.RangedSpell => AudioId.Enemy_Projectile,
+                    _ => AudioId.Enemy_Special
+                };
+            }
+            audio.PlaySfx(attackSfx);
         }
         bool shouldDashToPlayer = (currentActionType == EnemySkillActionType.MeleeDash);
         Attack(isSkill ? 2 : 1); // Animation chỉ chạy sau khi zoom xong trở lại bình thường
@@ -375,6 +383,25 @@ public class EnemyBase : BaseCharacter
 
             yield return YieldCaches.Wait045;
         }
+    }
+
+    private AudioId GetAttackSfx(bool isSkill, EnemySkillActionType actionType)
+    {
+        if (isSkill && Element == ElementType.Water && IsFinalBoss)
+            return AudioId.Final_Boss_Water_Skill_Active;
+
+        if (isSkill && type == EnemyType.PhuThuyLua)
+            return AudioId.Enemy_MageFire_SkillActive;
+
+        return (Element, actionType) switch
+        {
+            (ElementType.Fire, EnemySkillActionType.MeleeDash) => isSkill
+                ? AudioId.Enemy_Fire_Active_Melee
+                : AudioId.Enemy_Fire_Normal_Melee,
+            (ElementType.Fire, EnemySkillActionType.RangedSpell) => AudioId.Enemy_Fire_Range,
+            (ElementType.Wood, EnemySkillActionType.MeleeDash) when !isSkill => AudioId.Enemy_Wood_Atk_Melee,
+            _ => AudioId.None
+        };
     }
 
     private void PerformTurnAttack(Player target, bool isSkill, EnemyAttackVfx attackVfx)

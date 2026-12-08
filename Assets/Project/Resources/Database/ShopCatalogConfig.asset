@@ -1,0 +1,112 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 92c6c167204c83447b6693f8f5a84cfd, type: 3}
+  m_Name: ShopCatalogConfig
+  m_EditorClassIdentifier: Assembly-CSharp::ShopCatalogConfigSO
+  _packs:
+  - productId: pack_starter_fund
+    displayTitle: "Qu\u1EF9 Kh\u1EDFi \u0110\u1EA7u"
+    productType: 1
+    fallbackPriceText: "99.000\u0111"
+    goldReward: 50000
+    gemReward: 1200
+    energyStoneReward: 120
+    gachaTicketReward: 0
+    grantsCarrotSword: 0
+    googlePlayProductId: 
+    appleAppStoreProductId: 
+  - productId: pack_newbie_bundle
+    displayTitle: "G\xF3i T\xE2n Th\u1EE7 B\xE1 Ch\u1EE7"
+    productType: 1
+    fallbackPriceText: "24.000 \u0111"
+    goldReward: 50000
+    gemReward: 1000
+    energyStoneReward: 0
+    gachaTicketReward: 20
+    grantsCarrotSword: 1
+    googlePlayProductId: 
+    appleAppStoreProductId: 
+  - productId: gems_pack_80
+    displayTitle: "80 Ng\u1ECDc"
+    productType: 0
+    fallbackPriceText: "22.000\u0111"
+    goldReward: 0
+    gemReward: 80
+    energyStoneReward: 0
+    gachaTicketReward: 0
+    grantsCarrotSword: 0
+    googlePlayProductId: 
+    appleAppStoreProductId: 
+  - productId: gems_pack_250
+    displayTitle: "250 Ng\u1ECDc"
+    productType: 0
+    fallbackPriceText: "69.000\u0111"
+    goldReward: 0
+    gemReward: 250
+    energyStoneReward: 0
+    gachaTicketReward: 0
+    grantsCarrotSword: 0
+    googlePlayProductId: 
+    appleAppStoreProductId: 
+  - productId: gems_pack_600
+    displayTitle: "600 Ng\u1ECDc"
+    productType: 0
+    fallbackPriceText: "149.000\u0111"
+    goldReward: 0
+    gemReward: 600
+    energyStoneReward: 0
+    gachaTicketReward: 0
+    grantsCarrotSword: 0
+    googlePlayProductId: 
+    appleAppStoreProductId: 
+  - productId: gems_pack_1300
+    displayTitle: "1.300 Ng\u1ECDc"
+    productType: 0
+    fallbackPriceText: "299.000\u0111"
+    goldReward: 0
+    gemReward: 1300
+    energyStoneReward: 0
+    gachaTicketReward: 0
+    grantsCarrotSword: 0
+    googlePlayProductId: 
+    appleAppStoreProductId: 
+  _dailyGifts:
+  - giftId: daily_gold
+    labelName: "V\xE0ng"
+    rewardType: 0
+    amount: 5000
+    requiresRewardedAd: 0
+    adPlacement: 0
+  - giftId: daily_gem
+    labelName: "Ng\u1ECDc"
+    rewardType: 1
+    amount: 50
+    requiresRewardedAd: 1
+    adPlacement: 0
+  - giftId: daily_energy_stone
+    labelName: "\u0110\xE1 N\u0103ng L\u01B0\u1EE3ng"
+    rewardType: 2
+    amount: 50
+    requiresRewardedAd: 1
+    adPlacement: 1
+  _goldExchanges:
+  - exchangeId: gold_to_energy
+    goldCost: 10000
+    targetType: 2
+    targetAmount: 120
+  - exchangeId: gold_to_gem
+    goldCost: 10000
+    targetType: 1
+    targetAmount: 120
+  _newbieBundleDurationHours: 24
+  _useUnityIapInUnityEditor: 1
+  _fetchPricesFromStore: 1

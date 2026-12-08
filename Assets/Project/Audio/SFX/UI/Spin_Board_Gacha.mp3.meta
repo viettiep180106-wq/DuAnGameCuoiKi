@@ -1,0 +1,23 @@
+fileFormatVersion: 2
+guid: 1cd935669c5c4d20886769b602a6519a
+AudioImporter:
+  externalObjects: {}
+  serializedVersion: 8
+  defaultSettings:
+    serializedVersion: 2
+    loadType: 0
+    sampleRateSetting: 0
+    sampleRateOverride: 44100
+    compressionFormat: 1
+    quality: 0.82
+    conversionMode: 0
+    preloadAudioData: 1
+  platformSettingOverrides: {}
+  forceToMono: 0
+  normalize: 1
+  loadInBackground: 0
+  ambisonic: 0
+  3D: 1
+  userData: https://pixabay.com/sound-effects/film-special-effects-wheel-spin-click-slow-down-101152/
+  assetBundleName: 
+  assetBundleVariant: 

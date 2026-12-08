@@ -34,7 +34,7 @@ MonoBehaviour:
         Amount: 1
         row: 1
       eventType: 0
-      waveEnergyReward: 18
+      waveEnergyReward: 50
     - step: 2
       waveType: 1
       stepDifficulty: 0
@@ -63,7 +63,7 @@ MonoBehaviour:
         Amount: 1
         row: 1
       eventType: 0
-      waveEnergyReward: 12
+      waveEnergyReward: 50
     - step: 4
       waveType: 0
       stepDifficulty: 0
@@ -82,7 +82,7 @@ MonoBehaviour:
         Amount: 1
         row: 1
       eventType: 0
-      waveEnergyReward: 18
+      waveEnergyReward: 50
     - step: 5
       waveType: 1
       stepDifficulty: 0
@@ -111,7 +111,7 @@ MonoBehaviour:
         Amount: 1
         row: 1
       eventType: 0
-      waveEnergyReward: 12
+      waveEnergyReward: 50
     - step: 7
       waveType: 1
       stepDifficulty: 0
@@ -140,7 +140,7 @@ MonoBehaviour:
         Amount: 1
         row: 1
       eventType: 0
-      waveEnergyReward: 18
+      waveEnergyReward: 50
     - step: 9
       waveType: 0
       stepDifficulty: 0
@@ -162,7 +162,7 @@ MonoBehaviour:
         Amount: 1
         row: 1
       eventType: 0
-      waveEnergyReward: 12
+      waveEnergyReward: 50
     - step: 10
       waveType: 0
       stepDifficulty: 1
@@ -184,4 +184,11 @@ MonoBehaviour:
         Amount: 1
         row: 1
       eventType: 0
-      waveEnergyReward: 18
+      waveEnergyReward: 50
+    rewardOverride:
+      firstClearGold: 0
+      firstClearGem: 0
+      firstClearStamina: 0
+      repeatGold: 0
+      repeatGem: 0
+      repeatStamina: 0

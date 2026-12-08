@@ -9,7 +9,8 @@ public enum CurrencyType
     Gold = 0,        // Vàng - nâng cấp nhân vật, trang phục, đổi vật phẩm
     Gem = 1,         // Ngọc / Kim cương - quay Gacha, mua Pet, mở Skill Stone
     EnergyStone = 2, // Đá Năng Lượng - dùng nâng cấp kỹ năng đá (09_DaKyNang) & quy đổi trong Shop
-    Stamina = 2      // Alias giữ tương thích save & API cũ
+    Stamina = 2,     // Alias giữ tương thích save & API cũ
+    GachaTicket = 3  // Vé Gacha - nhận từ gói nạp / sự kiện, chuẩn bị cho máy quay 04_Gacha
 }
 
 [Serializable]
